@@ -58,6 +58,28 @@ def find_hgs_id(name, hgs_data, combination, ns, raise_error):
     return np.where(search)[0][0] if np.any(search) else ns + np.where(search1)[0][0]
 
 
+def hgs_elements(name, *, hgs_data=_DEFAULT_DATA):
+    '''Read the elemental composition of one species.
+
+    Args:
+        name (str or int): Species name or zero-based species index.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Two lists in database order, giving element symbols and the
+            corresponding atom counts per molecule.
+    '''
+    if isinstance(name, str):
+        index = hgs_id(str(name), hgs_data=hgs_data)
+    elif isinstance(name, (int, np.integer)) and not isinstance(name, bool):
+        index = name
+    else:
+        raise TypeError("Expected one species name or integer index")
+    if not 0 <= index < len(hgs_data["ena"]):
+        raise IndexError("Expected an index for an individual species")
+    return list(hgs_data["ena"][index]), list(hgs_data["nat"][index])
+
+
 @cr("HGS.id")
 def hgs_id(species, *, raise_error=True, hgs_data=_DEFAULT_DATA):
     '''Look up species and mixture indices.

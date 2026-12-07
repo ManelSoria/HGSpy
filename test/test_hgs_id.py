@@ -36,6 +36,15 @@ class HGSIdTestCase(unittest.TestCase):
         with self.assertRaises(SystemExit):
             _ = hgs_id([1], raise_error=True, hgs_data=data)
 
+    def test_elements(self):
+        from HGSpy import elements
+        data = HGSData.new(**copy.deepcopy(mock_data))
+        expected = (['atom1', 'atom2'], [3, 1])
+        index = hgs_id('species2', hgs_data=data)
+        self.assertEqual(elements('species2', hgs_data=data), expected)
+        self.assertEqual(elements(index, hgs_data=data), expected)
+        self.assertEqual(elements('CO2'), (['C', 'O'], [1, 2]))
+
     def test_find_hgsdata(self):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))
         tmp = find_hgs_id('species1', data, True,[], True)

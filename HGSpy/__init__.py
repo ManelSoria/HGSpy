@@ -21,7 +21,7 @@ from HGSpy.cr import cr_start, cr_stop, cr_reset, cr_info
 from HGSpy.utils import set_options, get_options
 
 # HGS functions
-from HGSpy.hgs_id import hgs_id as id
+from HGSpy.hgs_id import hgs_elements as elements, hgs_id as id
 from HGSpy.hgs_find import hgs_find
 from HGSpy.hgs_mixture import hgs_add_mixture, hgs_subt_mixture, hgs_rebuild
 from HGSpy.hgs_print import hgs_print_info

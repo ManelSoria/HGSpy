@@ -8,6 +8,8 @@ Species and mixtures
 
 .. autofunction:: HGSpy.id
 
+.. autofunction:: HGSpy.elements
+
 .. _pair-find:
 
 .. autofunction:: HGSpy.find
