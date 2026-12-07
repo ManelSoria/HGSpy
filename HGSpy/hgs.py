@@ -41,6 +41,19 @@ def cv(Cp:float) -> float:
     return Cp - R
 
 
+def h(a, T:float) -> float:
+    '''Calculate molar enthalpy from NASA polynomial coefficients.
+
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
+
+    Returns:
+        float: Molar enthalpy (kJ/mol).
+    '''
+    return R * (a[5] + np.sum([a[i - 1] * T**i / i for i in range(1, 6)]))
+
+
 def g(S:float, H:float, T:float) -> float:
     '''Calculate molar Gibbs energy from entropy, enthalpy and temperature.
 
@@ -201,8 +214,7 @@ class HGSData:
         Returns:
             float: Molar enthalpy (kJ/mol).
         '''
-        a = self.coefs(ids, T)
-        return R * (a[5] + np.sum([a[i - 1] * T**i / i for i in range(1, 6)]))  # [kJ/mol]
+        return h(self.coefs(ids, T), T)
 
     def s(self, ids, T, P, Pref=1.0):
         '''Calculate molar entropy for one species.

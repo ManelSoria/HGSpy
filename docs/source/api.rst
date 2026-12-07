@@ -43,6 +43,8 @@ Thermodynamic properties
 
 .. autofunction:: HGSpy.cv
 
+.. autofunction:: HGSpy.h
+
 .. autofunction:: HGSpy.g
 
 Equilibrium and expansion
