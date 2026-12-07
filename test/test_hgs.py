@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+from HGSpy import g
 from HGSpy.hgs import HGSData
 from io import StringIO
 import sys
@@ -101,6 +102,12 @@ class TestHGSData(unittest.TestCase):
     def test_s(self):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.s(0, 500, 1), 650956221.5934553, places=4)
+
+    def test_g_from_properties(self):
+        self.assertAlmostEqual(g(0.2, 10., 300.), -50.)
+        db = HGSData(self.sample_data)
+        S = db.s(0, 500., 4., Pref=2.)
+        self.assertEqual(db.g(0, 500., 4., Pref=2.), g(S, db.h(0, 500.), 500.))
 
     def test_g(self):
         hgs_data = HGSData(self.sample_data)

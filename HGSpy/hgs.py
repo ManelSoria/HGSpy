@@ -28,6 +28,20 @@ def cv(Cp:float) -> float:
     return Cp - R
 
 
+def g(S:float, H:float, T:float) -> float:
+    '''Calculate molar Gibbs energy from entropy, enthalpy and temperature.
+
+    Args:
+        S (float): Molar entropy (kJ/(mol K)).
+        H (float): Molar enthalpy (kJ/mol).
+        T (float): Temperature (K).
+
+    Returns:
+        float: Molar Gibbs energy (kJ/mol).
+    '''
+    return H - T * S
+
+
 class HGSData:
     r'''Species properties, polynomial coefficients and named mixtures.
 
@@ -210,7 +224,9 @@ class HGSData:
         Returns:
             float: Molar Gibbs energy (kJ/mol).
         '''
-        return self.h(ids, T) - T * self.s(ids, T, P, Pref=Pref)  # [kJ/mol]
+        H = self.h(ids, T)
+        S = self.s(ids, T, P, Pref=Pref)
+        return g(S, H, T)  # [kJ/mol]
 
     # -- Utilities --
     def append_dict(self, d):
