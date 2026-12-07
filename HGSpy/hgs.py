@@ -54,6 +54,25 @@ def h(a, T:float) -> float:
     return R * (a[5] + np.sum([a[i - 1] * T**i / i for i in range(1, 6)]))
 
 
+def s(a, T:float, P:float, state:str, *, Pref:float=1.0) -> float:
+    '''Calculate molar entropy including the gas pressure correction.
+
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
+        P (float): Absolute pressure (bar). Zero skips the pressure correction.
+        state (str): Database phase code. 'G' selects the ideal gas pressure correction.
+        Pref (float): Reference pressure (bar). Defaults to 1 bar.
+
+    Returns:
+        float: Molar entropy (kJ/(mol K)).
+    '''
+    S = R * (a[6] + a[0] * np.log(T) + np.sum([a[i] * T**i / i for i in range(1, 5)]))
+    if state == 'G' and P != 0:
+        S -= R * np.log(P / Pref)
+    return S
+
+
 def g(S:float, H:float, T:float) -> float:
     '''Calculate molar Gibbs energy from entropy, enthalpy and temperature.
 
@@ -228,13 +247,7 @@ class HGSData:
         Returns:
             float: Molar entropy (kJ/(mol K)).
         '''
-        a = self.coefs(ids, T)
-        s = R * (
-            a[6] + a[0] * np.log(T) + np.sum([a[i] * T**i / i for i in range(1, 5)])
-        )  # [kJ/(mol*K)]
-        if self._data["state"][ids] == "G" and not P == 0:
-            s -= R * np.log(P / Pref)  # [kJ/(mol*K)]
-        return s
+        return s(self.coefs(ids, T), T, P, self._data["state"][ids], Pref=Pref)
 
     def g(self, ids, T, P, Pref=1.0):
         '''Calculate molar Gibbs energy for one species.

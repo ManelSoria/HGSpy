@@ -115,6 +115,18 @@ class TestHGSData(unittest.TestCase):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.h(0, 500), 260347635896.8351, places=4)
 
+    def test_s_from_coefficients(self):
+        from math import log
+        from HGSpy import R, s
+        a = [1., 1., 2., 3., 4., 99., 5.]
+        standard = R * (log(2.) + 35.)
+        self.assertAlmostEqual(s(a, 2., 0., 'G'), standard)
+        self.assertAlmostEqual(s(a, 2., 4., 'S'), standard)
+        self.assertAlmostEqual(s(a, 2., 4., 'G'), standard - R * log(4.))
+        self.assertAlmostEqual(s(a, 2., 4., 'G', Pref=2.), standard - R * log(2.))
+        with self.assertRaises(TypeError):
+            s(a, 2., 4., 'G', 2.)
+
     def test_s(self):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.s(0, 500, 1), 650956221.5934553, places=4)

@@ -45,6 +45,8 @@ Thermodynamic properties
 
 .. autofunction:: HGSpy.h
 
+.. autofunction:: HGSpy.s
+
 .. autofunction:: HGSpy.g
 
 Equilibrium and expansion
