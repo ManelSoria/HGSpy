@@ -9,11 +9,12 @@ ESEIAAT UPC
 ***************************************************************************************************
 """
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr
 
 
 @cr("HGS.find")
-def hgs_find(name, complete, hgs_data):
+def hgs_find(name, complete=False, *, hgs_data=_DEFAULT_DATA):
     '''Print species and mixtures whose names contain a substring.
 
     Args:

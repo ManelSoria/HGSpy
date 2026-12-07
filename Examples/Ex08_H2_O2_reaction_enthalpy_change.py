@@ -31,7 +31,7 @@ plt.plot(T,Hout,'-r',label='Hout',linewidth=2)
 plt.plot(T,Hin*np.ones_like(T),'-b',label='Hin',linewidth=2)
 
 
-Tp,npp,_,_ = HGS.Tp(species,nr,'T',Tr,P)
+Tp,_,npp,_ = HGS.Tp(species,nr,'T',Tr,P)
 print(npp/np.sum(npp))
 flameHout = HGS.prop(species,npp,Tp,P,'H')
 plt.plot(Tp,flameHout,'ok',label='HGStp reaction temperature',markersize=14,markerfacecolor='k')

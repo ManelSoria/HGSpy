@@ -9,10 +9,11 @@ ESEIAAT UPC
 ***************************************************************************************************
 """
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.utils import raiseError
 
 
-def hgs_print_info(name, hgs_data):
+def hgs_print_info(name, *, hgs_data=_DEFAULT_DATA):
     '''Print the elemental composition and molar mass of a species or the percentages of a mixture.
 
     Args:
@@ -20,7 +21,7 @@ def hgs_print_info(name, hgs_data):
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
     '''
-    ids = hgs_data.id(name)
+    ids = hgs_data.id([name] if isinstance(name, str) else name)
 
     if not len(ids) == 1:
         raiseError("Please call HGSprintInfo with just a component")

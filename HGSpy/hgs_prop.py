@@ -11,7 +11,8 @@ ESEIAAT UPC
 
 import numpy as np
 
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 from HGSpy.definitions import R
@@ -184,7 +185,7 @@ def hgs_prop_ids(ids, n, T, P, args, hgs_data):
 
 
 @cr("HGS.single")
-def hgs_single(species, prop, T, P, hgs_data=HGSData.load()):
+def hgs_single(species, prop, T, P, *, hgs_data=_DEFAULT_DATA):
     '''Evaluate one thermodynamic property on a one-mole basis.
 
     For polynomial coefficients use HGSData.coefs. The legacy coef key calls
@@ -207,18 +208,19 @@ def hgs_single(species, prop, T, P, hgs_data=HGSData.load()):
     if type(T) in (float, int, np.float64, np.float32):
         T = [T]
 
+    species = [species] if isinstance(species, str) else species
     ids = hgs_data.id(species)
     n = [1]
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n, T = hgs_data.rebuild(species, [1], T)
+        species, n, T = _rebuild_state(species, [1], T, hgs_data)
         ids = hgs_data.id(species)
 
     return hgs_prop_ids(ids, n, T, P, [prop], hgs_data)[0]
 
 
 @cr("HGS.prop")
-def hgs_prop(species, n, T, P, *args, hgs_data=HGSData.load()):
+def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
     '''Evaluate thermodynamic properties for the specified amounts.
 
     Entropy and Gibbs energy use gas partial pressures. For coefficients
@@ -255,7 +257,7 @@ def hgs_prop(species, n, T, P, *args, hgs_data=HGSData.load()):
     ids = hgs_data.id(species)
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n, T = hgs_data.rebuild(species, n, T)
+        species, n, T = _rebuild_state(species, n, T, hgs_data)
         ids = hgs_data.id(species)
 
     # Return properties

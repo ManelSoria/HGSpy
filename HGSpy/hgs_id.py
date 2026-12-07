@@ -11,6 +11,7 @@ ESEIAAT UPC
 
 import numpy as np
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr, cr_stop
 from HGSpy.utils import raiseError
 
@@ -58,17 +59,17 @@ def find_hgs_id(name, hgs_data, combination, ns, raise_error):
 
 
 @cr("HGS.id")
-def hgs_id(species, hgs_data, raise_error=True):
+def hgs_id(species, *, raise_error=True, hgs_data=_DEFAULT_DATA):
     '''Look up species and mixture indices.
 
     Args:
         species (str or list[str]): Name or names to look up.
+        raise_error (bool): Raise an error for an unknown name. False gives None for that entry.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
-        raise_error (bool): Raise an error for an unknown name. False gives None for that entry.
 
     Returns:
-        list: Zero-based indices in input order.
+        int or list: Zero-based index for a name, or indices for a list of names.
     '''
     combination = not len(hgs_data["comb"]) == 0
 
@@ -76,7 +77,7 @@ def hgs_id(species, hgs_data, raise_error=True):
         return [find_hgs_id(s, hgs_data, combination, len(hgs_data), raise_error) for s in species]
 
     if type(species) is str:
-        return [find_hgs_id(species, hgs_data, combination, len(hgs_data), raise_error)]
+        return find_hgs_id(species, hgs_data, combination, len(hgs_data), raise_error)
 
     cr_stop("HGS.id", 0)
     raiseError("uhh ? hgs_id wrong data type")

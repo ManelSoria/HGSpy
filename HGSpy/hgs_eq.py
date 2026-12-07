@@ -13,7 +13,8 @@ import numpy as np
 from scipy.optimize import minimize, Bounds
 
 from HGSpy.cr import cr
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
 
@@ -85,7 +86,7 @@ def hgs_eq_ids(ids, n0, T, P, options, hgs_data):
 
 
 @cr("HGS.eq")
-def hgs_eq(species, n0, T, P, options=options, hgs_data=HGSData.load()):
+def hgs_eq(species, n0, T, P, options=options, *, hgs_data=_DEFAULT_DATA):
     '''Minimise Gibbs energy at fixed temperature and pressure while conserving each element.
 
     Args:
@@ -112,6 +113,7 @@ def hgs_eq(species, n0, T, P, options=options, hgs_data=HGSData.load()):
     ids = hgs_data.id(species)
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n0, _ = hgs_data.rebuild(species, n0, T)
+        species, n0, T = _rebuild_state(species, n0, T, hgs_data)
+        ids = hgs_data.id(species)
 
     return species, *hgs_eq_ids(ids, n0, T, P, options, hgs_data)

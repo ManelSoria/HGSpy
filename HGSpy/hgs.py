@@ -12,9 +12,6 @@ ESEIAAT UPC
 import numpy as np, pickle as pkl
 
 from . import HGSDATA
-from .hgs_id import hgs_id
-from .hgs_mixture import hgs_add_mixture, hgs_subt_mixture, hgs_rebuild
-from .hgs_print import hgs_print_info
 from .utils import raiseError
 from .definitions import R
 
@@ -58,9 +55,10 @@ class HGSData:
                 entry.
 
         Returns:
-            list: Zero-based indices in input order.
+            int or list: Zero-based index for a name, or indices for a list of names.
         '''
-        return hgs_id(species, self._data, raise_error=raise_error)
+        from .hgs_id import hgs_id
+        return hgs_id(species, raise_error=raise_error, hgs_data=self)
 
     # -- Add, remove and rebuild --
     def add(self, name, species, percent):
@@ -71,9 +69,8 @@ class HGSData:
             species (list[str]): Species names in composition order.
             percent (sequence): Mole percentages of the components, in species order.
 
-        Returns:
-            HGSData: Updated database.
         '''
+        from .hgs_mixture import hgs_add_mixture
         return hgs_add_mixture(name, species, percent, hgs_data=self)
 
     def subt(self, name):
@@ -82,24 +79,22 @@ class HGSData:
         Args:
             name (str): Existing mixture name.
 
-        Returns:
-            HGSData: Updated database.
         '''
-        return hgs_subt_mixture(name, self)
+        from .hgs_mixture import hgs_subt_mixture
+        return hgs_subt_mixture(name, hgs_data=self)
 
-    def rebuild(self, species, n, T):
+    def rebuild(self, species, n):
         '''Expand named mixtures and sum the amounts of repeated species.
 
         Args:
             species (list[str]): Species names in composition order.
             n (sequence): Amount of each species (mol).
-            T (float or sequence): Temperature (K), shared or per input component.
 
         Returns:
-            tuple: Species, amounts (mol) and expanded temperatures (K). Temperatures are not
-                merged when repeated species are combined.
+            tuple: Expanded species and corresponding amounts (mol).
         '''
-        return hgs_rebuild(species, n, T, self)
+        from .hgs_mixture import hgs_rebuild
+        return hgs_rebuild(species, n, hgs_data=self)
 
     def print_info(self, name):
         '''Print the elemental composition and molar mass of a species or the percentages of a mixture.
@@ -107,7 +102,8 @@ class HGSData:
         Args:
             name (str): Database name.
         '''
-        hgs_print_info(name, self)
+        from .hgs_print import hgs_print_info
+        hgs_print_info(name, hgs_data=self)
 
     # -- Properties --
     def coefs(self, ids, T, all=False):
@@ -289,3 +285,6 @@ class HGSData:
             "cper": cper,
         }
         return cls(data=data)
+
+
+_DEFAULT_DATA = HGSData.load()

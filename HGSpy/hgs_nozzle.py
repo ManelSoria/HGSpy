@@ -11,7 +11,8 @@ ESEIAAT UPC
 
 import numpy as np
 
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.definitions import g0
@@ -30,12 +31,13 @@ def hgs_nozzle(
     P,
     Pa,
     flow="shifting",
+    *,
     solver="hgs_secant",
     Tstar=3000,
     opt_eq=opt_eq,
     opt_sci={},
     opt_sec=opt_sec,
-    hgs_data=HGSData.load(),
+    hgs_data=_DEFAULT_DATA,
 ):
     '''Evaluate an isentropic nozzle expansion at each requested outlet pressure.
 
@@ -52,8 +54,7 @@ def hgs_nozzle(
         solver (str): Temperature solver, normally 'hgs_secant'.
         Tstar (float): Initial temperature estimate (K) for a SciPy solver.
         opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
-        opt_sci (dict): Accepted by the interface but currently not passed to the temperature
-            solver.
+        opt_sci (dict): Keyword arguments for the selected SciPy temperature solver.
         opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
@@ -71,7 +72,8 @@ def hgs_nozzle(
     ids = hgs_data.id(species)
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n0, T0 = hgs_data.rebuild(species, n0, T0)
+        species, n0, T0 = _rebuild_state(species, n0, T0, hgs_data)
+        ids = hgs_data.id(species)
 
     # Total mass
     mm = hgs_prop_ids(ids, n0, T0, P0, ["Mm"], hgs_data)[0]  # g/mol

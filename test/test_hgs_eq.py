@@ -29,7 +29,7 @@ class HGSeqTestCase(unittest.TestCase):
         data = HGSData().new(**mock_data)
 
         with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            x, fun = hgs_eq_ids([0, 1], [1, 2], [300] * 2, 12, options, data)
+            x, fun = hgs_eq_ids([0, 1], [1, 2], [300] * 2, 12, options, hgs_data=data)
 
 
     def test_hgs_eq(self):
@@ -42,13 +42,13 @@ class HGSeqTestCase(unittest.TestCase):
         data = HGSData().new(**copy.deepcopy(mock_data))
 
         with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-             hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], 3000, 12, options, data)
+             hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], 3000, 12, options, hgs_data=data)
 
         with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000], 12, options, data)
+            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000], 12, options, hgs_data=data)
 
         with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000]*3, 12, options, data)
+            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000]*3, 12, options, hgs_data=data)
 
     @patch('builtins.print')
     def test_hgs_eq_fail(self, mock_print):
@@ -61,7 +61,7 @@ class HGSeqTestCase(unittest.TestCase):
         data = HGSData().new(**copy.deepcopy(mock_data))
 
         with self.assertRaises(SystemExit),  patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            x, fun = hgs_eq([0, 1], [1, 2, 3], 3000, 12, options, data)
+            x, fun = hgs_eq([0, 1], [1, 2, 3], 3000, 12, options, hgs_data=data)
 
 
 

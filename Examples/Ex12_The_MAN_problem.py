@@ -97,7 +97,7 @@ for ii,RH in enumerate(RHv):
     Hin    = Hwet + Hfuels;
 
     # HGStp
-    Tp[ii],n[ii,:],species,_ = HGS.Tp(species,n0,'H',Hin,1,opt_eq=opt_eq,opt_sec=opt_sec)
+    Tp[ii],species,n[ii,:],_ = HGS.Tp(species,n0,'H',Hin,1,opt_eq=opt_eq,opt_sec=opt_sec)
     nper[ii,:] = n[ii,:]/np.sum(n[ii,:])
 
 plt.figure()

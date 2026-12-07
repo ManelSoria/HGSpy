@@ -53,13 +53,10 @@ class TestHGSData(unittest.TestCase):
             self.assertTrue(False)
 
 
-    @patch('HGSpy.hgs_rebuild')
-    def test_rebuild(self, mock_hgs_rebuild):
-        hgs_data = HGSData(self.sample_data)
-        mock_hgs_rebuild.return_value = (['species1', 'species2'], [0.5, 0.5], [300, 300])
-        if self.assertRaises(Exception,hgs_data.rebuild(['species1', 'species2'], [0.5, 0.5], [300, 300]),
-                         (['species1', 'species2'], [0.5, 0.5], [300, 300])):
-            self.assertTrue(False)
+    def test_rebuild(self):
+        db = HGSData(self.sample_data)
+        self.assertEqual(db.rebuild(['species1', 'species2'], [0.5, 0.5]),
+                         (['species1', 'species2'], [0.5, 0.5]))
 
     @patch('HGSpy.hgs_print_info')
     def test_print_info(self, mock_hgs_print_info):

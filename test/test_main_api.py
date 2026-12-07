@@ -1,0 +1,41 @@
+import unittest
+
+import numpy as np
+import HGSpy as hgs
+from HGSpy.hgs_isentropic import hgs_isentropic
+from HGSpy.hgs_Tp import hgs_Tp
+
+
+class MainAPITest(unittest.TestCase):
+    def test_composition(self):
+        name = 'TestMainAPIMixture'
+        self.assertIsNone(hgs.add_mixture(name, ['N2', 'O2'], [80, 20]))
+        try:
+            self.assertEqual(hgs.id([name]), [hgs.id(name)])
+            species, amounts = hgs.rebuild(name, 2.)
+            self.assertEqual(species, ['N2', 'O2'])
+            np.testing.assert_allclose(amounts, [1.6, 0.4])
+            expected = hgs.prop(species, amounts, 300., 1., 'H')[0]
+            expected += hgs.single('Ar', 'h', 500., 1.)
+            result = hgs.prop([name, 'Ar'], [2., 1.], [300., 500.], 1., 'H')
+            self.assertIsInstance(result, list)
+            np.testing.assert_allclose(result, [expected])
+        finally:
+            self.assertIsNone(hgs.subt_mixture(name))
+        self.assertIsNone(hgs.id(name, raise_error=False))
+
+    def test_temperature_and_expansion(self):
+        temperature = dict(xmin=250., xmax=1400., epsx=1.e-6, epsy=1.e-10, fchange=3.)
+        pressure = dict(xmin=0.8, xmax=4.5, epsx=1.e-5, epsy=1.e-7)
+        self.assertIs(hgs.Tp, hgs_Tp)
+        self.assertIs(hgs.isentropic, hgs_isentropic)
+        Tp, species, amounts, flag = hgs_Tp(['N2'], [1.], 'T', 1000., 5., temperature,
+                                            flow='frozen')
+        self.assertEqual((species, amounts, flag), (['N2'], [1.], 1))
+        self.assertAlmostEqual(Tp, 1000., places=4)
+        args = species, amounts, Tp, 5., 'frozen'
+        T, species, amounts, P, flag, v = hgs_isentropic(*args, 'M', 1., temperature, pressure)
+        self.assertEqual((species, amounts, flag), (['N2'], [1.], 1))
+        T2, _, _, mach, flag, v2 = hgs_isentropic(*args, 'P', P, temperature)
+        self.assertEqual(flag, 1)
+        np.testing.assert_allclose([T2, mach, v2], [T, 1., v], rtol=1.e-5)

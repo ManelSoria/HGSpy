@@ -11,7 +11,8 @@ ESEIAAT UPC
 
 import numpy as np
 
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
@@ -29,14 +30,14 @@ def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data):
+def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=opt_sec):
     """
     Function to look for Mach number given a pressure
     """
     Tstar, n, flag = hgs_secant(
         lambda Ti, ni: hastobeS_shifting(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
         n,
-        opt_sec,
+        temperature_options,
         ilevel=1,
     )
     if flag != 1:
@@ -56,14 +57,14 @@ def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data):
+def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=opt_sec):
     """
     Function to look for Mach number given a pressure
     """
     Tstar, n, flag = hgs_secant(
         lambda Ti, ni: hastobeS_frozen(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
         n,
-        opt_sec,
+        temperature_options,
         ilevel=1,
     )
     if flag != 1:
@@ -76,7 +77,7 @@ def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data):
 
 
 def hgs_isentropic_ids(
-    ids, n0, T0, P0, type, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data
+    ids, n0, T0, P0, type, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data, options2=None
 ):
     """
     Main function for hgs_isentropic working with ids instead of species
@@ -96,6 +97,7 @@ def hgs_isentropic_ids(
             P1,
             flow=flow,
             solver=solver,
+            opt_sci=opt_sci,
             Tstar=Tstar,
             opt_sec=opt_sec,
             opt_eq=opt_eq,
@@ -123,13 +125,15 @@ def hgs_isentropic_ids(
         opt_sec2["epsx"] = 0.01
         opt_sec2["epsy"] = 0.001
         opt_sec2["fchange"] = 1
+        opt_sec2.update(options2 or {})
         # Pressure search, imposing M
         P1, n, flag = hgs_secant(
-            lambda Pi, ni: hastobeM(V1, m1, h1, Pi, S, ids, ni, opt_eq, hgs_data), n0, opt_sec2
+            lambda Pi, ni: hastobeM(V1, m1, h1, Pi, S, ids, ni, opt_eq, hgs_data, opt_sec), n0, opt_sec2
         )
         # Flag error return
         if flag != 1:
             raiseWarning("HGSisentropic error in finding pressure")
+            return [], [], [], [], flag - 2
         # T calculation
         Tp, n, flag = hgs_solver(
             ids,
@@ -139,6 +143,7 @@ def hgs_isentropic_ids(
             P1,
             flow=flow,
             solver=solver,
+            opt_sci=opt_sci,
             Tstar=Tstar,
             opt_sec=opt_sec,
             opt_eq=opt_eq,
@@ -157,15 +162,18 @@ def hgs_isentropic(
     n0,
     T0,
     P0,
-    typ,
+    flow,
+    typeexit,
     V1,
-    flow="shifting",
+    options1=None,
+    options2=None,
+    *,
     solver="hgs_secant",
     Tstar=3000,
     opt_eq=opt_eq,
     opt_sci={},
     opt_sec=opt_sec,
-    hgs_data=HGSData.load(),
+    hgs_data=_DEFAULT_DATA,
 ):
     '''Expand a mixture isentropically to a specified pressure or Mach number.
 
@@ -175,24 +183,27 @@ def hgs_isentropic(
             mol.
         T0 (float or sequence): Inlet temperature (K), shared or per species.
         P0 (float): Absolute inlet pressure (bar).
-        typ (str): Outlet constraint, 'P' for pressure or 'M' for Mach number.
-        V1 (float): Outlet pressure (bar) for 'P', or outlet Mach number for 'M'.
         flow (str): Composition model, 'shifting' for local equilibrium or 'frozen' for fixed
             composition.
+        typeexit (str): Outlet constraint, 'P' for pressure or 'M' for Mach number.
+        V1 (float): Outlet pressure (bar) for 'P', or outlet Mach number for 'M'.
+        options1 (dict): Temperature search settings.
+        options2 (dict): Pressure search settings for a prescribed Mach number.
         solver (str): Temperature solver, normally 'hgs_secant'.
         Tstar (float): Initial temperature estimate (K) for a SciPy solver.
         opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
-        opt_sci (dict): Accepted by the interface but currently not passed to the temperature
-            solver.
+        opt_sci (dict): Keyword arguments for the selected SciPy temperature solver.
         opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
 
     Returns:
-        tuple: Temperature (K), amounts (mol), species, velocity (m/s), complementary outlet
-            quantity (Mach for P, pressure in bar for M) and solver status. Solver status: 1 for
-            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+        tuple: Temperature (K), species, amounts (mol), complementary outlet quantity
+            (Mach for P, pressure in bar for M), solver status and outlet velocity (m/s).
+            Solver status: 1 for convergence, -1 for the iteration limit, -2 for an unbracketed root.
+            A failed outer pressure search returns -3 or -4.
     '''
+    typ = typeexit.upper()
     if typ not in ["P", "M"]:
         raiseError(f"Wrong type = {typ}")
     if type(T0) in (float, int, np.float64, np.float32):
@@ -203,10 +214,12 @@ def hgs_isentropic(
     ids = hgs_data.id(species)
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n0, T0 = hgs_data.rebuild(species, n0, T0)
+        species, n0, T0 = _rebuild_state(species, n0, T0, hgs_data)
+        ids = hgs_data.id(species)
 
+    opt_sec = {**opt_sec, **(options1 or {})}
     Tp, n, v2, V2, flag = hgs_isentropic_ids(
-        ids, n0, T0, P0, typ, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data
+        ids, n0, T0, P0, typ, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data, options2
     )
 
-    return Tp, n, species, v2, V2, flag
+    return Tp, species, n, V2, flag, v2
