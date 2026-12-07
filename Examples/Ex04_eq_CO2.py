@@ -23,9 +23,9 @@ pref = 1   # bar (arbitrary pressure)
 
 # Gibbs free energy (g) is computed for each species separately. The rest
 # of properties are ignored.
-gCO2 = HGS.prop('CO2',1,T,pref,'G')[0] # kJ
-gCO  = HGS.prop('CO', 1,T,pref,'G')[0]
-gO2  = HGS.prop('O2', 1,T,pref,'G')[0]
+gCO2 = HGS.prop('CO2',1,T,pref,'G') # kJ
+gCO  = HGS.prop('CO', 1,T,pref,'G')
+gO2  = HGS.prop('O2', 1,T,pref,'G')
 
 # Definition of K
 deltag = gCO + 0.5*gO2 - gCO2

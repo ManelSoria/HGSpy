@@ -1,316 +1,355 @@
-'''
-***********************************************************************************************************
+"""
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS main class
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
-'''
-from __future__ import print_function, division
+***************************************************************************************************
+"""
 
 import numpy as np, pickle as pkl
 
-from .            import HGSDATA
-from .hgs_id      import hgs_id
-from .hgs_mixture import hgs_add_mixture, hgs_subt_mixture, hgs_rebuild
-from .hgs_print   import hgs_print_info
-from .utils       import raiseError
+from . import HGSDATA
+from .utils import raiseError
 from .definitions import R
 
 
-class HGSData():
-	'''
-	'''
-	def __init__(self, data={}):
-		self._data = data
+def cp(a, T:float) -> float:
+    '''Calculate molar heat capacity at constant pressure.
 
-	def __len__(self):
-		return len(self._data['name'])
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
 
-	def __str__(self):
-		return self._data.__str__()
+    Returns:
+        float: Molar heat capacity at constant pressure (kJ/(mol K)).
+    '''
+    return R * (a[0] + np.sum([a[i] * T**i for i in range(1, 5)]))
 
-	# Set and get functions
-	def __getitem__(self,key):
-		'''
-		Recover the value of a variable given its key
-		'''
-		return self._data[key]
 
-	def __setitem__(self,key,value):
-		'''
-		Set the value of a variable given its key
-		'''
-		self._data[key] = value
+def cv(Cp:float) -> float:
+    '''Calculate molar heat capacity at constant volume from its constant-pressure value.
 
-	# -- IDs --
-	def id(self,species,raise_error=True):
-		'''
-		Run hgs_id
-		'''
-		return hgs_id(species,self._data,raise_error=raise_error)
+    Args:
+        Cp (float): Molar heat capacity at constant pressure (kJ/(mol K)).
 
-	# -- Add, remove and rebuild --
-	def add(self,name,species,percent):
-		'''
-		Run hgs_add_mixture
-		'''
-		return hgs_add_mixture(name,species,percent,hgs_data=self)
+    Returns:
+        float: Molar heat capacity at constant volume (kJ/(mol K)).
+    '''
+    return Cp - R
 
-	def subt(self,name):
-		'''
-		Run hgs_subt_mixture
-		'''
-		return hgs_subt_mixture(name,self)
 
-	def rebuild(self,species,n,T):
-		'''
-		Run hgs_rebuild
-		'''
-		return hgs_rebuild(species,n,T,self)
+def h(a, T:float) -> float:
+    '''Calculate molar enthalpy from NASA polynomial coefficients.
 
-	def print_info(self,name):
-		'''
-		Run hgs_print_info
-		'''
-		hgs_print_info(name,self)
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
 
-	# -- Properties --
-	def coefs(self,ids,T,all=False):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    Returns:
+        float: Molar enthalpy (kJ/mol).
+    '''
+    return R * (a[5] + np.sum([a[i - 1] * T**i / i for i in range(1, 6)]))
 
-		a = Coef_NASA(hgs_data, T, ids, species, **kwargs_coef)
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def s(a, T:float, P:float, state:str, *, Pref:float=1.0) -> float:
+    '''Calculate molar entropy including the gas pressure correction.
 
-		Coef_NASA returns the NASA polynomials for a species at a certain temperature
-		If they require both (low and high) values
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
+        P (float): Absolute pressure (bar). Zero skips the pressure correction.
+        state (str): Database phase code. 'G' selects the ideal gas pressure correction.
+        Pref (float): Reference pressure (bar). Defaults to 1 bar.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		T --> [K] Temperature
-		id --> Sepecies id
+    Returns:
+        float: Molar entropy (kJ/(mol K)).
+    '''
+    S = R * (a[6] + a[0] * np.log(T) + np.sum([a[i] * T**i / i for i in range(1, 5)]))
+    if state == 'G' and P != 0:
+        S -= R * np.log(P / Pref)
+    return S
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		a --> NASA polynomials
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		if all:
-			return self._data['lv'][ids], self._data['hv'][ids]
+def g(S:float, H:float, T:float) -> float:
+    '''Calculate molar Gibbs energy from entropy, enthalpy and temperature.
 
-		lims = self._data['lim'][ids]
-		if T < lims[0] or T > lims[2]:
-			raiseError(f"hgs_single: Ups... Temperature {T} is not between the limits ({lims[0]:.2f}K-{lims[2]:.2f}K) for {self._data['name'][ids]}")
+    Args:
+        S (float): Molar entropy (kJ/(mol K)).
+        H (float): Molar enthalpy (kJ/mol).
+        T (float): Temperature (K).
 
-		return self._data['lv'][ids] if T <= lims[1] else self._data['hv'][ids]
+    Returns:
+        float: Molar Gibbs energy (kJ/mol).
+    '''
+    return H - T * S
 
-	def cp(self,ids,T):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
 
-		cp = prop_cp(a, T)
+class HGSData:
+    r'''Species properties, polynomial coefficients and named mixtures.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    Args:
+        data (dict): Database fields indexed by name.
+    '''
 
-		prop_cp calculates the species Constant pressure coeficient using Burcat
-		coeficients  and temperature
+    def __init__(self, data={}):
+        self._data = data
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		a --> Burcat coefficients
-		T --> [K] Temperature
+    def __len__(self):
+        return len(self._data["name"])
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		Cp --> [kJ/(mol*K)] Constant pressure coeficient
+    def __str__(self):
+        return self._data.__str__()
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		a = self.coefs(ids,T)
-		return R*(a[0] + np.sum([a[i]*T**i for i in range(1,5)])) # [kJ/(mol*K)]
+    # Set and get functions
+    def __getitem__(self, key):
+        """
+        Recover the value of a variable given its key
+        """
+        return self._data[key]
 
-	def cv(self,ids,T):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    def __setitem__(self, key, value):
+        """
+        Set the value of a variable given its key
+        """
+        self._data[key] = value
 
-		cv = prop_cv(cp)
+    # -- IDs --
+    def id(self, species, raise_error=True):
+        '''Look up species and mixture indices.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+        Args:
+            species (str or list[str]): Name or names to look up.
+            raise_error (bool): Raise an error for an unknown name. False gives None for that
+                entry.
 
-		prop_cv calculates the species Constant volume coeficient using constant
-		pressure coeficient
+        Returns:
+            int or list: Zero-based index for a name, or indices for a list of names.
+        '''
+        from .hgs_id import hgs_id
+        return hgs_id(species, raise_error=raise_error, hgs_data=self)
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		cp --> [kJ/(mol*K)] Constant pressure coeficient
+    # -- Add, remove and rebuild --
+    def add(self, name, species, percent):
+        '''Register a mixture in the supplied database.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		cv --> [kJ/(mol*K)] Constant volume coefficient
+        Args:
+            name (str): New mixture name.
+            species (list[str]): Species names in composition order.
+            percent (sequence): Mole percentages of the components, in species order.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		return self.cp(ids,T) - R # [kJ/(mol*K)]
+        '''
+        from .hgs_mixture import hgs_add_mixture
+        return hgs_add_mixture(name, species, percent, hgs_data=self)
 
-	def h(self,ids,T):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    def subt(self, name):
+        '''Remove a named mixture from the supplied database.
 
-		h = prop_h(a,T)
+        Args:
+            name (str): Existing mixture name.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+        '''
+        from .hgs_mixture import hgs_subt_mixture
+        return hgs_subt_mixture(name, hgs_data=self)
 
-		prop_h calculates the enthalpy of a species using his Burcat coeficients and
-		temperature
+    def rebuild(self, species, n):
+        '''Expand named mixtures and sum the amounts of repeated species.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		a --> Burcat coefficients
-		T --> [K] Temperature
+        Args:
+            species (list[str]): Species names in composition order.
+            n (sequence): Amount of each species (mol).
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		h --> [kJ/mol] Enthalpy
+        Returns:
+            tuple: Expanded species and corresponding amounts (mol).
+        '''
+        from .hgs_mixture import hgs_rebuild
+        return hgs_rebuild(species, n, hgs_data=self)
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		a = self.coefs(ids,T)
-		return R*(a[5] + np.sum([a[i-1]*T**i/i for i in range(1,6)])) # [kJ/mol]
+    def print_info(self, name):
+        '''Print the elemental composition and molar mass of a species or the percentages of a mixture.
 
-	def s(self,ids,T,P,Pref=1.):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+        Args:
+            name (str): Database name.
+        '''
+        from .hgs_print import hgs_print_info
+        hgs_print_info(name, hgs_data=self)
 
-		s = prop_s(a,T,P,state)
+    # -- Properties --
+    def coefs(self, ids, T, all=False):
+        '''Select the NASA polynomial coefficients for one species.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
+            all (bool): Return both temperature ranges.
 
-		prop_s calculates the enthropy of a species using his Burcat coeficients
-		and temperature
+        Returns:
+            sequence or tuple: Selected coefficients, or both low and high sets.
+        '''
+        if all:
+            return self._data["lv"][ids], self._data["hv"][ids]
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		a --> Burcat coefficients
-		T --> [K] Temperature
-		P --> [bar] Pressure
-		state -->  State of the species
+        lims = self._data["lim"][ids]
+        if T < lims[0] or T > lims[2]:
+            raiseError(
+                f"hgs_single: Ups... Temperature {T} is not between the limits ({lims[0]:.2f}K-{lims[2]:.2f}K) for {self._data['name'][ids]}"
+            )
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		s --> [kJ/(mol*K)] Entropy
+        return self._data["lv"][ids] if T <= lims[1] else self._data["hv"][ids]
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		a = self.coefs(ids,T)
-		s = R*(a[6] + a[0]*np.log(T) + np.sum([a[i]*T**i/i for i in range(1,5)]))  # [kJ/(mol*K)]
-		if self._data['state'][ids] == "G" and not P == 0:
-			s -= R*np.log(P/Pref) # [kJ/(mol*K)]
-		return s
+    def cp(self, ids, T):
+        '''Calculate molar constant-pressure heat capacity for one species.
 
-	def g(self,ids,T,P,Pref=1.):
-		"""
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
 
-		s = prop_s(s,h,T)
+        Returns:
+            float: Molar constant-pressure heat capacity (kJ/(mol K)).
+        '''
+        return cp(self.coefs(ids, T), T)
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    def cv(self, ids, T):
+        '''Calculate molar constant-volume heat capacity for one species.
 
-		prop_s calculates the species free Gibbs energy using enthalpy, enthropy
-		and temperature
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Inputs:
-		-----------------------------------------------------------------------------
-		s --> [kJ/(mol*K)] Entropy
-		h --> [kJ/mol] Enthalpy
-		T --> [K] Temperature
+        Returns:
+            float: Molar constant-volume heat capacity (kJ/(mol K)).
+        '''
+        return cv(self.cp(ids, T))  # [kJ/(mol*K)]
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		Outputs:
-		-----------------------------------------------------------------------------
-		g --> [kJ/mol] Free Gibbs energy
+    def h(self, ids, T):
+        '''Calculate molar enthalpy for one species.
 
-		*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-		* Python HGS 1.0 from Matlab HGS 2.0
-		* By Caleb Fuster, Manel Soria and Arnau Miró
-		* ESEIAAT UPC
-		"""
-		return self.h(ids,T) - T*self.s(ids,T,P,Pref=Pref) # [kJ/mol]
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
 
-	# -- Utilities --
-	def append_dict(self,d):
-		'''
-		Append to the dataset
-		'''
-		for key in d.keys():
-			self._data[key].append(d[key])
+        Returns:
+            float: Molar enthalpy (kJ/mol).
+        '''
+        return h(self.coefs(ids, T), T)
 
-	def save(self,fname=HGSDATA):
-		'''
-		Save HGS data to file for exchange
-		'''
-		file = open(fname,'wb')
-		pkl.dump(self._data,file)
-		file.close()
+    def s(self, ids, T, P, Pref=1.0):
+        '''Calculate molar entropy for one species.
 
-	@classmethod
-	def load(cls,fname=HGSDATA):
-		'''
-		Load HGS data
-		'''
-		file = open(fname,'rb')
-		data = pkl.load(file)
-		file.close()
-		return cls(data=data)
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
+            P (float): Absolute pressure (bar).
+            Pref (float): Reference pressure (bar).
 
-	@classmethod
-	def new(cls,name=[],nameback=[],state=[],lim=[],ena=[],nat=[],lv=[],
-			hv=[],mm=[],comb=[],cspec=[],cper=[]):
-		'''
-		New empty class instance
-		'''
-		data = {
-			'name'     : name,
-			'nameback' : nameback,
-			'state'    : state,
-			'lim'      : lim,
-			'ena'      : ena,
-			'nat'      : nat,
-			'lv'       : lv,
-			'hv'       : hv,
-			'mm'       : mm,
-			'comb'     : comb,
-			'cspec'    : cspec,
-			'cper'     : cper,
-		}
-		return cls(data=data)
+        Returns:
+            float: Molar entropy (kJ/(mol K)).
+        '''
+        return s(self.coefs(ids, T), T, P, self._data["state"][ids], Pref=Pref)
+
+    def g(self, ids, T, P, Pref=1.0):
+        '''Calculate molar Gibbs energy for one species.
+
+        Args:
+            ids (int): Zero-based species index.
+            T (float): Temperature (K).
+            P (float): Absolute pressure (bar).
+            Pref (float): Reference pressure (bar).
+
+        Returns:
+            float: Molar Gibbs energy (kJ/mol).
+        '''
+        H = self.h(ids, T)
+        S = self.s(ids, T, P, Pref=Pref)
+        return g(S, H, T)  # [kJ/mol]
+
+    # -- Utilities --
+    def append_dict(self, d):
+        '''Append the supplied entries to their corresponding database fields.
+
+        Args:
+            d (dict): Field names and values for one record.
+        '''
+        for key in d.keys():
+            self._data[key].append(d[key])
+
+    def save(self, fname=HGSDATA):
+        '''Write the database to a pickle file.
+
+        Args:
+            fname (str): Database file path.
+        '''
+        file = open(fname, "wb")
+        pkl.dump(self._data, file)
+        file.close()
+
+    @classmethod
+    def load(cls, fname=HGSDATA):
+        '''Read a thermodynamic database from a pickle file.
+
+        Args:
+            fname (str): Database file path.
+
+        Returns:
+            HGSData: Loaded database.
+        '''
+        file = open(fname, "rb")
+        data = pkl.load(file)
+        file.close()
+        return cls(data=data)
+
+    @classmethod
+    def new(
+        cls,
+        name=[],
+        nameback=[],
+        state=[],
+        lim=[],
+        ena=[],
+        nat=[],
+        lv=[],
+        hv=[],
+        mm=[],
+        comb=[],
+        cspec=[],
+        cper=[],
+    ):
+        '''Construct a database from its component fields.
+
+        Args:
+            name (list): Species names.
+            nameback (list): Original database names.
+            state (list): Phase codes.
+            lim (list): Lower, transition and upper temperature bounds (K).
+            ena (list): Element symbols per species.
+            nat (list): Atom counts per species.
+            lv (list): Low-temperature polynomial coefficients.
+            hv (list): High-temperature polynomial coefficients.
+            mm (list): Molar masses (g/mol).
+            comb (list): Mixture names.
+            cspec (list): Species in each mixture.
+            cper (list): Mole percentages in each mixture.
+
+        Returns:
+            HGSData: New database.
+        '''
+        data = {
+            "name": name,
+            "nameback": nameback,
+            "state": state,
+            "lim": lim,
+            "ena": ena,
+            "nat": nat,
+            "lv": lv,
+            "hv": hv,
+            "mm": mm,
+            "comb": comb,
+            "cspec": cspec,
+            "cper": cper,
+        }
+        return cls(data=data)
+
+
+_DEFAULT_DATA = HGSData.load()

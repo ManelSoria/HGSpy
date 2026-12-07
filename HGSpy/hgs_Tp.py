@@ -1,104 +1,107 @@
-'''
-***********************************************************************************************************
+"""
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Adiabatic flame temperature algorithm
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
-'''
-from __future__ import print_function, division
+***************************************************************************************************
+"""
 
 import numpy as np
 
-from .hgs        import HGSData
-from .cr         import cr
-from .utils      import raiseError
-from .hgs_prop   import hgs_prop_ids
-from .hgs_eq     import options as opt_eq
-from .hgs_solver import hgs_solver, options as opt_sec
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
+from HGSpy.cr import cr
+from HGSpy.utils import raiseError
+from HGSpy.hgs_prop import hgs_prop_ids
+from HGSpy.hgs_eq import options as opt_eq
+from HGSpy.hgs_solver import _eqcond_ids, options as opt_sec
 
 
 def hgs_Tp_ids(ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data):
-	'''
-	Main function for hgs_Tp working with ids instead of species
-	'''
-	# Compute initial enthalpy
-	H = hgs_prop_ids(ids,n0,V0,P,['H'],hgs_data)[0] if typ == 'T' else V0[0]
-	# Solve for adiabatic flame temperature
-	Tp, n, flag = hgs_solver(ids,n0,'H',H,P,solver=solver,Tstar=Tstar,
-		opt_sec=opt_sec,opt_eq=opt_eq,hgs_data=hgs_data)
-	return Tp, n, flag
+    """
+    Main function for hgs_Tp working with ids instead of species
+    """
+    # Compute initial enthalpy
+    H = hgs_prop_ids(ids, n0, V0, P, ["H"], hgs_data)[0] if typ == "T" else V0[0]
+    # Solve for adiabatic flame temperature
+    Tp, n, flag = _eqcond_ids(
+        ids,
+        n0,
+        "H",
+        H,
+        P,
+        flow=flow,
+        opt_sci=opt_sci,
+        solver=solver,
+        Tstar=Tstar,
+        opt_sec=opt_sec,
+        opt_eq=opt_eq,
+        hgs_data=hgs_data,
+    )
+    return Tp, n, flag
 
-@cr('HGS.Tp')
-def hgs_Tp(species, n0, typ, V0, P, flow='shifting', solver='hgs_secant', Tstar=3000, 
-	opt_eq=opt_eq, opt_sci={}, opt_sec=opt_sec, hgs_data=HGSData.load()):
-	"""
-	*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
 
-	Tp, n, species, flag = hgs_tp(species, n0, tipo, V0, P, **kwargs)
+@cr("HGS.Tp")
+def hgs_Tp(
+    species,
+    n0,
+    typ,
+    V0,
+    P,
+    options=None,
+    *,
+    flow="shifting",
+    solver="hgs_secant",
+    Tstar=3000,
+    opt_eq=opt_eq,
+    opt_sci={},
+    opt_sec=opt_sec,
+    hgs_data=_DEFAULT_DATA,
+):
+    '''Find the adiabatic reaction temperature at fixed pressure and inlet enthalpy.
 
-	*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    Args:
+        species (list[str]): Species names in composition order.
+        n0 (sequence): Initial amount of each species (mol). Include possible products at zero
+            mol.
+        typ (str): 'T' for inlet temperature or 'H' for total inlet enthalpy.
+        V0 (float or sequence): Inlet temperature (K), shared or per species, or total inlet
+            enthalpy (kJ).
+        P (float): Absolute pressure (bar).
+        options (dict): Optional settings for the temperature search.
+        flow (str): Frozen or shifting composition.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Keyword arguments for the selected SciPy temperature solver.
+        opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-	hgs_tp calculates the reaction temperature considering dissociation,
-	and the products composition in equilibrium
+    Returns:
+        tuple: Temperature (K), species, amounts (mol) and solver status. Solver status: 1 for
+            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+    '''
+    if typ not in ["H", "T"]:
+        raiseError(f"Wrong type = {type}")
+    if type(V0) in (float, int, np.float64, np.float32):
+        V0 = [V0] * len(species)
+    if len(V0) == 1:
+        V0 = [V0[0]] * len(species)
 
-	*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-	Inputs:
-	-----------------------------------------------------------------------------
-	species --> String or numbers of species
-	n0 --> [mols] Number of mols of each species
-	type --> Entry type that defines the state of the input.
-			 It can be 'T' or 'H'
-	V0 --> Entry that should be for type:'T'   V0=T [K] input temperature
-										 'H'   V0=H [kJ] input enthalpy
-	P --> [bar] Mixture pressure
-	**kwargs --> opt_eq = Options for the minimize Scipy function
-				 opt_sec= Dictionary with the options for the secant method.
-						"xmin": [K] Temperature minimum for the solver;
-						"xmax" [K] Temperature maximum for the solver;
-						"maxiter" Max iterations for the solver;
-						"epsx" Diferential T where the solver reachs the solution;
-						"epsy" Diferential S where the solver reachs the solution;
-						"fchange" T difference where secant method is
-								 changed by bisection method;
-						"tipo" Select between: 'Frozen' for frozen flow
-											  'Shifting' for shifting flow
-						"info" Detailed info == 1; No info == 0.
-						"dTp" Improve the velocity with the approximation of
-							  parabola. +- dTp
-						opt_sec = {"xmin": 300, "xmax": 4000, "maxiter": 200,
-								   "epsx": 0.1, "epsy": 1, "tipo": "Shifting",
-								   "fchange": 5, "info": 0, "dTp": 100}
+    ids = hgs_data.id(species)
+    # Rebuild mixtures
+    if np.max(ids) >= len(hgs_data):
+        species, n0, V0 = _rebuild_state(species, n0, V0, hgs_data)
+        ids = hgs_data.id(species)
 
-	*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-	Outputs:
-	-----------------------------------------------------------------------------
-	Tp --> [K] Final temperature
-	n --> [mol] Final mixture
-	species --> String or numbers of species
-	flag --> Solver error detection:
-				  1  Solver has reached the solution
-				 -1  Solver failed. Maximum iterations
-				 -2  Solver failed. Initial sign change not found
+    opt_sec = {**opt_sec, **(options or {})}
+    Tp, n, flag = hgs_Tp_ids(
+        ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data
+    )
 
-	*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-	* Python HGS 1.0 from Matlab HGS 2.0
-	* By Caleb Fuster, Manel Soria and Arnau Miró
-	* ESEIAAT UPC
-	"""
-	if typ not in ['H','T']:                         raiseError(f'Wrong type = {type}')
-	if type(V0) in (float,int,np.float64,np.float32): V0 = [V0]*len(species)
-	if len(V0) == 1:                                  V0 = [V0[0]]*len(species)
-
-	ids = hgs_data.id(species)
-	# Rebuild mixtures
-	if np.max(ids) >= len(hgs_data):
-		species, n0, V0 = hgs_data.rebuild(species,n0,V0)
-		ids             = hgs_data.id(species)
-		
-	Tp, n, flag = hgs_Tp_ids(ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data)
-
-	# Return output
-	return Tp, n, species, flag
+    # Return output
+    return Tp, species, n, flag

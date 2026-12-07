@@ -35,7 +35,7 @@ Tp      = np.zeros_like(molprop)
 for i in range(len(molprop)):
     print('Solving for i=%d / %d ... '%(i+1,len(molprop)))
     nr = [molprop[i],0,0,5,0,0,0,0,0] # mol
-    Tp[i],_,np,_ = HGS.Tp(species,nr,'T',298,1)
+    Tp[i],_,_,_ = HGS.Tp(species,nr,'T',298,1)
 HGS.cr_info() # Print performance info
 
 plt.figure()
