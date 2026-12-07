@@ -39,6 +39,8 @@ Thermodynamic properties
 
 .. autofunction:: HGSpy.prop
 
+.. autofunction:: HGSpy.cp
+
 .. autofunction:: HGSpy.cv
 
 .. autofunction:: HGSpy.g

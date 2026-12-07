@@ -16,6 +16,19 @@ from .utils import raiseError
 from .definitions import R
 
 
+def cp(a, T:float) -> float:
+    '''Calculate molar heat capacity at constant pressure.
+
+    Args:
+        a (sequence): NASA polynomial coefficients for the applicable temperature interval.
+        T (float): Temperature (K).
+
+    Returns:
+        float: Molar heat capacity at constant pressure (kJ/(mol K)).
+    '''
+    return R * (a[0] + np.sum([a[i] * T**i for i in range(1, 5)]))
+
+
 def cv(Cp:float) -> float:
     '''Calculate molar heat capacity at constant volume from its constant-pressure value.
 
@@ -164,8 +177,7 @@ class HGSData:
         Returns:
             float: Molar constant-pressure heat capacity (kJ/(mol K)).
         '''
-        a = self.coefs(ids, T)
-        return R * (a[0] + np.sum([a[i] * T**i for i in range(1, 5)]))  # [kJ/(mol*K)]
+        return cp(self.coefs(ids, T), T)
 
     def cv(self, ids, T):
         '''Calculate molar constant-volume heat capacity for one species.

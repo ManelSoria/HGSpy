@@ -87,6 +87,14 @@ class TestHGSData(unittest.TestCase):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.cp(0, 500), 2602432881.4693513, places=4)
 
+    def test_cp_from_coefficients(self):
+        from HGSpy import R, cp
+        self.assertAlmostEqual(cp([1, 2, 3, 4, 5, 6, 7], 2.), 129 * R)
+        db = HGSData(self.sample_data)
+        for T, interval in [(999., 'lv'), (1000., 'lv'), (1001., 'hv')]:
+            with self.subTest(T=T):
+                self.assertEqual(db.cp(0, T), cp(self.sample_data[interval][0], T))
+
     def test_cv_from_cp(self):
         from HGSpy import R, cv
         self.assertAlmostEqual(cv(0.030), 0.030 - R)
