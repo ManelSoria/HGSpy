@@ -15,14 +15,22 @@ class MainAPITest(unittest.TestCase):
             species, amounts = hgs.rebuild(name, 2.)
             self.assertEqual(species, ['N2', 'O2'])
             np.testing.assert_allclose(amounts, [1.6, 0.4])
-            expected = hgs.prop(species, amounts, 300., 1., 'H')[0]
+            expected = hgs.prop(species, amounts, 300., 1., 'H')
             expected += hgs.single('Ar', 'h', 500., 1.)
             result = hgs.prop([name, 'Ar'], [2., 1.], [300., 500.], 1., 'H')
-            self.assertIsInstance(result, list)
-            np.testing.assert_allclose(result, [expected])
+            self.assertTrue(np.isscalar(result))
+            np.testing.assert_allclose(result, expected)
         finally:
             self.assertIsNone(hgs.subt_mixture(name))
         self.assertIsNone(hgs.id(name, raise_error=False))
+
+    def test_property_selection(self):
+        state = ['N2'], [1.], 300., 1.
+        all_values = hgs.prop(*state)
+        self.assertIsInstance(all_values, list)
+        self.assertEqual(len(all_values), 9)
+        self.assertEqual(hgs.prop(*state, 'Cp'), all_values[1])
+        self.assertEqual(hgs.prop(*state, 'Cp', 'Mm'), [all_values[1], all_values[0]])
 
     def test_temperature_and_expansion(self):
         temperature = dict(xmin=250., xmax=1400., epsx=1.e-6, epsy=1.e-10, fchange=3.)

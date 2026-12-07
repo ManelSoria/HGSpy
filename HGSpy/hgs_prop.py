@@ -238,7 +238,7 @@ def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
             mixtures.
 
     Returns:
-        list: Values in the requested order, also for a single key.
+        float or list: A scalar for one requested property, otherwise a list in request order.
     '''
     if type(species) is str:
         species = [species]
@@ -261,4 +261,7 @@ def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
         ids = hgs_data.id(species)
 
     # Return properties
-    return hgs_prop_ids(ids, n, T, P, args, hgs_data)
+    values = hgs_prop_ids(ids, n, T, P, args, hgs_data)
+    if len(args) == 1 and values:
+        return values[0]
+    return values

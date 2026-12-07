@@ -444,7 +444,7 @@ class TestAddMixtureData(unittest.TestCase):
                               mock_id, mock_rebuild):
         mock_id.side_effect = [[0]]
         mock_len.side_effect = [2]
-        mock_hgs_prop_ids.side_effect = ['success']
+        mock_hgs_prop_ids.side_effect = [['success']]
         res = hgs_prop(config_species, config_mols, config_temp, config_pressure, 'mm',
                        hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()
@@ -476,7 +476,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
         mock_id.side_effect = [[0, 3], [0, 1]]
         mock_len.side_effect = [2]
-        mock_hgs_prop_ids.side_effect = ['success']
+        mock_hgs_prop_ids.side_effect = [['success']]
         res = hgs_prop(config_species, config_mols, config_temp, config_pressure, 'mm',
                        hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()

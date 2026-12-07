@@ -25,7 +25,7 @@ T    = np.linspace(300,5000,20)
 Hout = np.zeros_like(T)
 for i in range(len(T)): 
     _,comp,_ = HGS.eq(species,nr,T[i],P)
-    Hout[i]  = HGS.prop(species,comp,T[i],P,'H')[0]
+    Hout[i]  = HGS.prop(species,comp,T[i],P,'H')
  
 plt.plot(T,Hout,'-r',label='Hout',linewidth=2)
 plt.plot(T,Hin*np.ones_like(T),'-b',label='Hin',linewidth=2)

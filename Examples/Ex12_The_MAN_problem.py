@@ -49,8 +49,8 @@ VDsatAmb = VDsat(T1-273.15)
 dryaircomp = [0.79,0.21];
 
 # Molar mass
-Mmdryair = HGS.prop(['N2','O2'],dryaircomp,1,1,'Mm')[0]
-MmH2O    = HGS.prop(['H2O'],1,1,1,'Mm')[0]
+Mmdryair = HGS.prop(['N2','O2'],dryaircomp,1,1,'Mm')
+MmH2O    = HGS.prop(['H2O'],1,1,1,'Mm')
 
 # Wet air
 wet = ['N2','O2','H2O'];
@@ -81,7 +81,7 @@ for ii,RH in enumerate(RHv):
     nwetaircomp = [dryaircomp[0]*ndryair,dryaircomp[1]*ndryair,nH2O]/(ndryair + nH2O)
 
     # Wet air
-    nwetair = Kgwetair*1000/HGS.prop(wet,nwetaircomp,1,1,'Mm')[0] # [mols] 
+    nwetair = Kgwetair*1000/HGS.prop(wet,nwetaircomp,1,1,'Mm') # [mols] 
     nwet    =  (nwetair*nwetaircomp).tolist() # [mols]
 
     # Species
@@ -92,8 +92,8 @@ for ii,RH in enumerate(RHv):
     n0      = nwet + nfuel + nprod
 
     # Assuming that Wet air and Fuels have not the same inlet T
-    Hwet   = HGS.prop(wet,nwet,T1,1,'H')[0]
-    Hfuels = HGS.prop(fuel,nfuel,T2,1,'H')[0]
+    Hwet   = HGS.prop(wet,nwet,T1,1,'H')
+    Hfuels = HGS.prop(fuel,nfuel,T2,1,'H')
     Hin    = Hwet + Hfuels;
 
     # HGStp
