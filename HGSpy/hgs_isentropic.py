@@ -167,62 +167,32 @@ def hgs_isentropic(
     opt_sec=opt_sec,
     hgs_data=HGSData.load(),
 ):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Expand a mixture isentropically to a specified pressure or Mach number.
 
-    Tp, n, species, v2, M2, flag = hgs_isentropic(species, n0, T0, P0, P1, **kwargs)
+    Args:
+        species (list[str]): Species names in composition order.
+        n0 (sequence): Initial amount of each species (mol). Include possible products at zero
+            mol.
+        T0 (float or sequence): Inlet temperature (K), shared or per species.
+        P0 (float): Absolute inlet pressure (bar).
+        typ (str): Outlet constraint, 'P' for pressure or 'M' for Mach number.
+        V1 (float): Outlet pressure (bar) for 'P', or outlet Mach number for 'M'.
+        flow (str): Composition model, 'shifting' for local equilibrium or 'frozen' for fixed
+            composition.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Accepted by the interface but currently not passed to the temperature
+            solver.
+        opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_tp calculates the outlet variables for an isentropic expansion
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -------------------------------------------------------------------------------
-    species --> String or code of species
-    n0 --> [mols] Number of mols of each species
-    T0 --> [K] Initial temperature
-    P0 --> [bar] Inlet pressure
-    type --> Entry type that defines the state of the input.
-                              It can be 'P' or 'M'
-    V1 --> Value for type:'P'   V1=P [bar] output pressure
-                                              'M'   V1=M [] output Mach. Has to be >=1
-    **kwargs --> opti_eq= Options for the minimize Scipy function
-                             opt_sec= Dictionary with the options for the secant method.
-                                            "xmin": [K] Temperature minimum for the solver;
-                                            "xmax" [K] Temperature maximum for the solver;
-                                            "maxiter" Max iterations for the solver;
-                                            "epsx" Diferential T where the solver reachs the solution;
-                                            "epsy" Diferential S where the solver reachs the solution;
-                                            "fchange" T difference where secant method is
-                                                             changed by bisection method;
-                                            "tipo" Select between: 'Frozen' for frozen flow
-                                                                                      'Shifting' for shifting flow
-                                            "info" Detailed info == 1; No info == 0.
-                                            "dTp" Improve the velocity with the approximation of
-                                                      parabola. +- dTp
-                                            opt_sec = {"xmin": 300, "xmax": 4000, "maxiter": 200,
-                                                               "epsx": 0.1, "epsy": 1, "tipo": "Shifting",
-                                                               "fchange": 5, "info": 0, "dTp": 100}
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    Tp --> [K] Exit temperature
-    n --> [mols] Species resultant mols
-    species --> String or numbers of species
-    v2 --> [m/s] Velocity of the mixture
-    M2 --> [Mach] Mach of the mixture
-    flag --> Solver error detection:
-                              1  Solver has reached the solution
-                             -1  Solver failed. Maximum iterations
-                             -2  Solver failed. Initial sign change not found
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Temperature (K), amounts (mol), species, velocity (m/s), complementary outlet
+            quantity (Mach for P, pressure in bar for M) and solver status. Solver status: 1 for
+            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+    '''
     if typ not in ["P", "M"]:
         raiseError(f"Wrong type = {typ}")
     if type(T0) in (float, int, np.float64, np.float32):

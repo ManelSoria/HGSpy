@@ -141,6 +141,7 @@ dev = [
 # what's used to render the link text on PyPI.
 [project.urls]  # Optional
 "Homepage"    = "https://github.com/ManelSoria/HGSpy"
+"Documentation" = "https://manelsoria.github.io/HGSpy/"
 "Bug Reports" = "https://github.com/ManelSoria/HGSpy/issues"
 "Source"      = "https://github.com/ManelSoria/HGSpy"
 

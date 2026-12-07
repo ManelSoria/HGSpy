@@ -59,31 +59,17 @@ def find_hgs_id(name, hgs_data, combination, ns, raise_error):
 
 @cr("HGS.id")
 def hgs_id(species, hgs_data, raise_error=True):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Look up species and mixture indices.
 
-    ids = hgs_id(species,hgs_data)
+    Args:
+        species (str or list[str]): Name or names to look up.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+        raise_error (bool): Raise an error for an unknown name. False gives None for that entry.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_id finds the id of the species to improve the velocity of the code
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    species  --> String or numbers of species
-    hgs_data --> HGS database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    ids --> Species id
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        list: Zero-based indices in input order.
+    '''
     combination = not len(hgs_data["comb"]) == 0
 
     if type(species) is list and all(type(s) is str for s in species):

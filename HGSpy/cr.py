@@ -91,9 +91,14 @@ class channel:
 
     @classmethod
     def new(cls, name):
-        """
-        Create a new channel
-        """
+        '''Construct a database from its component fields.
+
+        Args:
+            name (list): Species names.
+
+        Returns:
+            HGSData: New database.
+        '''
         return cls(name, 0, 0, 0, 0, 0)
 
     @property
@@ -196,16 +201,17 @@ def _report_serial(fname):
 
 
 def cr_reset():
-    """
-    Delete all channels and start again
-    """
+    '''Request a timing reset. The current implementation leaves the global channel table intact.
+    '''
     CHANNEL_DICT = {}
 
 
 def cr_info(rank=-1):
-    """
-    Print information - order by major sum
-    """
+    '''Print cumulative timing statistics.
+
+    Args:
+        rank (int): Reserved argument, ignored by the serial reporter.
+    '''
     _info_serial()
 
 
@@ -217,9 +223,12 @@ def cr_report(filename):
 
 
 def cr_start(ch_name, suff):
-    """
-    Start the chrono of a channel
-    """
+    '''Start a timing channel.
+
+    Args:
+        ch_name (str): Timing channel name.
+        suff (int): Channel suffix. Zero selects the unsuffixed channel.
+    '''
     name_tmp = _addsuff(ch_name, suff)
     channel = _findch_create(name_tmp)
     if channel.is_running():
@@ -228,9 +237,12 @@ def cr_start(ch_name, suff):
 
 
 def cr_stop(ch_name, suff):
-    """
-    Stop the chrono of a channel
-    """
+    '''Stop a timing channel and record elapsed time.
+
+    Args:
+        ch_name (str): Timing channel name.
+        suff (int): Channel suffix. Zero selects the unsuffixed channel.
+    '''
     end = _gettime()
     name_tmp = _addsuff(ch_name, suff)
     channel = _findch_crash(name_tmp)

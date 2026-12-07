@@ -76,61 +76,29 @@ def hgs_solver(
     opt_sec=options,
     hgs_data=HGSData.load(),
 ):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Find a temperature that meets an enthalpy or entropy constraint.
 
-    Tp, n, species, flag = hgs_eqcond(species, n0, tipo, V0, P, **kwargs)
+    Args:
+        ids (sequence): Species indices in composition order.
+        n0 (sequence): Initial amount of each species (mol). Include possible products at zero
+            mol.
+        typ (str): 'H' for enthalpy or 'S' for entropy.
+        V0 (float): Target total enthalpy (kJ) or entropy (kJ/K).
+        P (float): Absolute pressure (bar).
+        flow (str): Composition model, 'shifting' for local equilibrium or 'frozen' for fixed
+            composition.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Additional keyword arguments for the selected SciPy solver.
+        opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_secant computes temperature and reaction products that satisfy one of
-    the following conditions
-    if tipo=='H', the temperature Tp satisfies the condition H(Tp) = V0
-    if tipo=='S', the temperature Tp satisfies the condition S(Tp) = V0
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    species --> Species name, ids are also accepted as entry
-    n0 --> [mols] Number of mols of each species
-    tipo --> Entry type. It coould be 'H' or 'S'
-    V0 --> Entry that should be for tipo:'H'   V0=H [kJ]
-                                                                             'S'   V0=S [kJ/K]
-    P --> [bar] Mixture pressure
-    **kwargs --> opti_eq= Options for the minimize Scipy function
-                             opt_sec= Dictionary with the options for the secant method.
-                                            "xmin": [K] Temperature minimum for the solver;
-                                            "xmax" [K] Temperature maximum for the solver;
-                                            "maxiter" Max iterations for the solver;
-                                            "epsx" Diferential T where the solver reachs the solution;
-                                            "epsy" Diferential S where the solver reachs the solution;
-                                            "fchange" T difference where secant method is
-                                                             changed by bisection method;
-                                            "tipo" Select between: 'Frozen' for frozen flow
-                                                                                      'Shifting' for shifting flow
-                                            "info" Detailed info == 1; No info == 0.
-                                            "dTp" Improve the velocity with the approximation of
-                                                      parabola. +- dTp
-                                            opt_sec = {"xmin": 300, "xmax": 4000, "maxiter": 200,
-                                                               "epsx": 0.1, "epsy": 1, "tipo": "Shifting",
-                                                               "fchange": 5, "info": 0, "dTp": 100}
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    Tp --> [K] Final temperature
-    n --> [mol] Final mixture
-    species --> String or numbers of species
-    flag --> Solver error detection:
-                              1  Solver has reached the solution
-                             -1  Solver failed. Maximum iterations
-                             -2  Solver failed. Initial sign change not found
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Temperature (K), amounts (mol) and solver status. Solver status: 1 for
+            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+    '''
     if typ not in ["H", "S"]:
         raiseError(f"Wrong type = {typ}")
 

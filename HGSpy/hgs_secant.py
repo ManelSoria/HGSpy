@@ -17,53 +17,20 @@ from HGSpy.cr import cr, cr_start, cr_stop
 # Secant algorithm
 # @cr('HGS.secant')
 def hgs_secant(fun, n0, opt_sec, ilevel=0):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Find a bracketed root using secant and bisection steps.
 
-    species, n, Gmin = hgs_secant(fun, n0, opt_sec)
+    Args:
+        fun (callable): Function of trial value and composition returning residual and updated
+            composition.
+        n0 (sequence): Initial amount of each species (mol). Include possible products at zero
+            mol.
+        opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
+        ilevel (int): Suffix distinguishing nested timing channels.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_secant solves a function using a combination of the secant method and
-    bisection method
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    fun --> Function
-    n0 --> [mol] Initial mixture
-    opt_sec --> Dictionary with the options for the secant method.
-                                    "xmin": [K] Temperature minimum for the solver;
-                                    "xmax" [K] Temperature maximum for the solver;
-                                    "maxiter" Max iterations for the solver;
-                                    "epsx" Diferential T where the solver reachs the solution;
-                                    "epsy" Diferential S where the solver reachs the solution;
-                                    "fchange" T difference where secant method is
-                                                     changed by bisection method;
-                                    "tipo" Select between: 'Frozen' for frozen flow
-                                                                              'Shifting' for shifting flow
-                                    "info" Detailed info == 1; No info == 0.
-                                    "dTp" Improve the velocity with the approximation of
-                                              parabola. +- dTp
-                    opt_sec = {"xmin": 300, "xmax": 4000, "maxiter": 200,
-                                       "epsx": 0.1, "epsy": 1, "tipo": "Shifting",
-                                       "fchange": 500, "info": 0, "dTp": 100}
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    Tp --> [K] Final temperature
-    n --> [mol] Final mixture
-    flag --> Solver error detection:
-                              1  Solver has reached the solution
-                             -1  Solver failed. Maximum iterations
-                             -2  Solver failed. Initial sign change not found
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Root, composition at the root and solver status. Solver status: 1 for
+            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+    '''
     cr_start("HGS.secant", ilevel)
     x1 = opt_sec["xmin"]
     x2 = opt_sec["xmax"]

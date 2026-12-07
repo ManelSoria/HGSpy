@@ -37,46 +37,32 @@ def hgs_nozzle(
     opt_sec=opt_sec,
     hgs_data=HGSData.load(),
 ):
-    """
-    **************************************************************************
+    '''Evaluate an isentropic nozzle expansion at each requested outlet pressure.
 
-     [species,n,T,v,M,A,F,Isp] = HGSnozzle(species,n0,T0,P0,Pe,Pa,Fro_Shift,
-                                                             options1,options2)
+    Args:
+        species (list[str]): Species names in composition order.
+        n0 (sequence): Inlet molar flow rate of each species (mol/s).
+        T0 (float or sequence): Inlet temperature (K), shared or per species.
+        P0 (float): Absolute inlet pressure (bar).
+        P (sequence of float): Absolute outlet pressures (bar). Supply floating point values for
+            floating point output arrays.
+        Pa (float): Absolute ambient pressure (bar).
+        flow (str): Composition model, 'shifting' for local equilibrium or 'frozen' for fixed
+            composition.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Accepted by the interface but currently not passed to the temperature
+            solver.
+        opt_sec (dict): HGS secant solver settings, including the bracket and tolerances.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    **************************************************************************
-
-     HGSnozzle evaluates different flow properties as a function of the
-     pressure, during a isentropic expansion beginning with a very low
-     velocity
-
-    **************************************************************************
-     Inputs:
-    --------------------------------------------------------------------------
-     species --> String or code of inlet species
-     n0 --> [mols] Number of mols/s of each inlet species
-     T0 --> [K] Inlet temperature
-     P0 --> [bar] Inlet pressure
-     P -->  [bar] Pressure vector (with all the pressures that have to be
-                     evaluated)
-     Pa --> [bar] Atmospheric pressure
-     Fro_Shift --> Select between: 'Frozen' for frozen flow
-                                                               'Shifting' for shifting flow
-
-     Outputs:
-    --------------------------------------------------------------------------
-     species --> String or code of species
-     n --> [mols] Matrix of pecies mols, sorted as: n(species, pressure)
-     T --> [K] Exit temperature
-     M --> [] Exit Mch
-     A --> [m^2] Exit area
-     F --> [N] Thrust
-     Isp --> [s^]Specific impulse, g0 = 9.807 m/s^2
-
-    **************************************************************************
-    * Python HGS 1.0 from Matlab HGS 2.1
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Species, molar flow rates (mol/s, species by pressure), temperature (K), velocity
+            (m/s), Mach number, area (m²), thrust (N) and velocity divided by standard gravity
+            (s), in that order.
+    '''
     if type(T0) in (float, int, np.float64, np.float32):
         T0 = [T0] * len(species)
     if len(T0) == 1:

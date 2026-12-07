@@ -13,31 +13,13 @@ from HGSpy.utils import raiseError
 
 
 def hgs_print_info(name, hgs_data):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Print the elemental composition and molar mass of a species or the percentages of a mixture.
 
-    hgs_print_info(name, **kwargs)
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_print_info finds the species and the mixtures that contains the (name) in
-    his name.
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    name --> String of species
-    **kwargs --> complete= to enable the full name return
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Args:
+        name (str): Database name.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+    '''
     ids = hgs_data.id(name)
 
     if not len(ids) == 1:
