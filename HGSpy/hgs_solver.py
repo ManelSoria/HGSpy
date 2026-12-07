@@ -11,7 +11,7 @@ ESEIAAT UPC
 
 import numpy as np, scipy.optimize
 
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr, cr_start, cr_stop
 from HGSpy.utils import raiseError
 from HGSpy.hgs_secant import hgs_secant
@@ -19,7 +19,7 @@ from HGSpy.hgs_eq import hgs_eq_ids, options as opt_eq
 from HGSpy.hgs_prop import hgs_prop_ids
 
 
-options = {
+_secant_defaults = options = {
     "xmin": 300,
     "xmax": 4000,
     "maxiter": 200,
@@ -62,7 +62,7 @@ def hastobezeroS_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
 
 
 @cr("HGS.solver")
-def hgs_solver(
+def _eqcond_ids(
     ids,
     n0,
     typ,
@@ -74,7 +74,7 @@ def hgs_solver(
     opt_eq=opt_eq,
     opt_sci={},
     opt_sec=options,
-    hgs_data=HGSData.load(),
+    hgs_data=_DEFAULT_DATA,
 ):
     '''Find a temperature that meets an enthalpy or entropy constraint.
 
@@ -119,3 +119,47 @@ def hgs_solver(
         n = hastobezero(Tp[0], P, n0, ids, V0, opt_eq, hgs_data)[1]
         flag = 1
     return Tp, n, flag
+
+
+def hgs_eqcond(species, n0, typ, V0, P, flow="shifting", options=None, *,
+               solver="hgs_secant", Tstar=3000, opt_eq=opt_eq, opt_sci=None,
+               hgs_data=_DEFAULT_DATA):
+    '''Find the temperature at a specified total enthalpy or entropy.
+
+    Args:
+        species (sequence): Species or mixture names, or zero-based database indices.
+        n0 (sequence): Initial amounts (mol), one per entry in species.
+        typ (str): H for enthalpy or S for entropy.
+        V0 (float): Target total enthalpy (kJ) or entropy (kJ/K).
+        P (float): Absolute pressure (bar).
+        flow (str): Shifting equilibrium or frozen composition.
+        options (dict): Overrides for the secant bracket, tolerances and iteration settings.
+        solver (str): Temperature solver. The default is hgs_secant.
+        Tstar (float): Initial temperature (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings for shifting flow.
+        opt_sci (dict): Additional SciPy temperature solver options.
+        hgs_data (HGSData): Species database.
+
+    Returns:
+        tuple: Temperature (K), species, amounts (mol) and status. Status 1 means
+            convergence, -1 the iteration limit and -2 an unbracketed root.
+            Named mixtures expand into their component species.
+    '''
+    species = np.atleast_1d(species).tolist()
+    n0 = np.atleast_1d(n0).tolist()
+    if not species or len(species) != len(n0):
+        raiseError("eqcond needs one initial amount per species")
+    if all(isinstance(item, int) for item in species):
+        ids = species
+        if min(ids) < 0 or max(ids) >= len(hgs_data) + len(hgs_data["comb"]):
+            raiseError("Species index outside the database in eqcond")
+    else:
+        ids = hgs_data.id(species)
+    if max(ids) >= len(hgs_data):
+        species, n0 = hgs_data.rebuild(species, n0)
+        ids = hgs_data.id(species)
+
+    settings = {**_secant_defaults, "epsx": 0.1, "fchange": 5, **(options or {})}
+    Tp, n, flag = _eqcond_ids(ids, n0, typ, V0, P, flow or "shifting", solver,
+                              Tstar, opt_eq, opt_sci or {}, settings, hgs_data)
+    return Tp, species, n, flag

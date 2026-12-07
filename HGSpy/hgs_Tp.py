@@ -17,7 +17,7 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import options as opt_eq
-from HGSpy.hgs_solver import hgs_solver, options as opt_sec
+from HGSpy.hgs_solver import _eqcond_ids, options as opt_sec
 
 
 def hgs_Tp_ids(ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data):
@@ -27,7 +27,7 @@ def hgs_Tp_ids(ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_se
     # Compute initial enthalpy
     H = hgs_prop_ids(ids, n0, V0, P, ["H"], hgs_data)[0] if typ == "T" else V0[0]
     # Solve for adiabatic flame temperature
-    Tp, n, flag = hgs_solver(
+    Tp, n, flag = _eqcond_ids(
         ids,
         n0,
         "H",

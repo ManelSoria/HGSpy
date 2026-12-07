@@ -84,7 +84,7 @@ Options and timing
 Solver functions
 ----------------
 
-.. autofunction:: HGSpy.hgs_solver.hgs_solver
+.. autofunction:: HGSpy.eqcond
 
 .. autofunction:: HGSpy.hgs_secant.hgs_secant
 

@@ -65,7 +65,7 @@ class HGSisentropicTestCase(unittest.TestCase):
                             HGSData().new(copy.deepcopy(self.data)))
 
     @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_solver')
+    @patch('HGSpy.hgs_isentropic._eqcond_ids')
     def test_hgs_isentropic_ids(self, mock_hgs_solver, mock_hgs_prop):
         # Mock dependencies
         mock_hgs_solver.side_effect = [[1, 1, 1]]
@@ -82,7 +82,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
     @patch('HGSpy.hgs_isentropic.hgs_secant')
     @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_solver')
+    @patch('HGSpy.hgs_isentropic._eqcond_ids')
     def test_hgs_isentropic_ids_M(self, mock_hgs_solver, mock_hgs_prop, mock_hgs_secant):
         # Mock dependencies
         mock_hgs_secant.side_effect = [[1, [1,1,1], 1]]

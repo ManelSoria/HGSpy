@@ -17,7 +17,7 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import hgs_eq_ids, options as opt_eq
-from HGSpy.hgs_solver import hgs_solver, options as opt_sec
+from HGSpy.hgs_solver import _eqcond_ids, options as opt_sec
 from HGSpy.hgs_secant import hgs_secant
 
 
@@ -89,7 +89,7 @@ def hgs_isentropic_ids(
 
     if type == "P":
         P1 = V1
-        Tp, n, flag = hgs_solver(
+        Tp, n, flag = _eqcond_ids(
             ids,
             n0,
             "S",
@@ -135,7 +135,7 @@ def hgs_isentropic_ids(
             raiseWarning("HGSisentropic error in finding pressure")
             return [], [], [], [], flag - 2
         # T calculation
-        Tp, n, flag = hgs_solver(
+        Tp, n, flag = _eqcond_ids(
             ids,
             n,
             "S",

@@ -8,7 +8,7 @@ from HGSpy.hgs_Tp import hgs_Tp, hgs_Tp_ids
 
 class HGSTpTestCase(unittest.TestCase):
     @patch('HGSpy.hgs_Tp.hgs_prop_ids')
-    @patch('HGSpy.hgs_Tp.hgs_solver')
+    @patch('HGSpy.hgs_Tp._eqcond_ids')
     def test_hgs_Tp_ids(self, mock_hgs_solver, mock_hgs_prop):
         # Mock dependencies
         mock_hgs_solver.side_effect = [[1, 1, 1]]
