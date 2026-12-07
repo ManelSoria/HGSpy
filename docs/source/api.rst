@@ -86,6 +86,6 @@ Solver functions
 
 .. autofunction:: HGSpy.eqcond
 
-.. autofunction:: HGSpy.hgs_secant.hgs_secant
+.. autofunction:: HGSpy.secant
 
 .. autofunction:: HGSpy.hgs_eq.parameters_min

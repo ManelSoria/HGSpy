@@ -30,6 +30,7 @@ from HGSpy.hgs_eq import hgs_eq as eq
 from HGSpy.hgs_Tp import hgs_Tp as Tp
 from HGSpy.hgs_isentropic import hgs_isentropic as isentropic
 from HGSpy.hgs_nozzle import hgs_nozzle as nozzle
+from HGSpy.hgs_secant import hgs_secant as secant
 from HGSpy.hgs_solver import hgs_eqcond as eqcond, options
 
 add_mixture = hgs_add_mixture
