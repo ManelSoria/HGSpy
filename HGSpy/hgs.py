@@ -16,6 +16,18 @@ from .utils import raiseError
 from .definitions import R
 
 
+def cv(Cp:float) -> float:
+    '''Calculate molar heat capacity at constant volume from its constant-pressure value.
+
+    Args:
+        Cp (float): Molar heat capacity at constant pressure (kJ/(mol K)).
+
+    Returns:
+        float: Molar heat capacity at constant volume (kJ/(mol K)).
+    '''
+    return Cp - R
+
+
 class HGSData:
     r'''Species properties, polynomial coefficients and named mixtures.
 
@@ -151,7 +163,7 @@ class HGSData:
         Returns:
             float: Molar constant-volume heat capacity (kJ/(mol K)).
         '''
-        return self.cp(ids, T) - R  # [kJ/(mol*K)]
+        return cv(self.cp(ids, T))  # [kJ/(mol*K)]
 
     def h(self, ids, T):
         '''Calculate molar enthalpy for one species.
