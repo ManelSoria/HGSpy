@@ -1,12 +1,12 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 Utilities functions, not callable within HGS frame
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
 import sys, numpy as np
@@ -15,16 +15,24 @@ OPTS = {"warnings": True, "errors": True}
 
 
 def set_options(key, value):
-    """
-    Set general HGSpy options
-    """
+    '''Set a package option.
+
+    Args:
+        key (str): Option name, such as warnings or errors.
+        value (bool): Whether to enable the option.
+    '''
     OPTS[key.lower()] = value
 
 
 def get_options(key):
-    """
-    Get general HGSpy options
-    """
+    '''Read a package option.
+
+    Args:
+        key (str): Option name, such as warnings or errors.
+
+    Returns:
+        bool: Current setting.
+    '''
     return OPTS[key.lower()]
 
 

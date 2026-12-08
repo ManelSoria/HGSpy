@@ -1,43 +1,28 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Mixture main functions
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr
 
 
 @cr("HGS.find")
-def hgs_find(name, complete, hgs_data):
-    """
-    **************************************************************************
+def hgs_find(name, complete=False, *, hgs_data=_DEFAULT_DATA):
+    '''Print species and mixtures whose names contain a substring.
 
-     HGSfind(name,complete)
-
-    **************************************************************************
-
-     HGSfind finds the species and the mixtures that contain the string name.
-
-    **************************************************************************
-     Inputs:
-    --------------------------------------------------------------------------
-     name --> String to be found
-     complete --> Prints the complete name if complete = 1
-
-     Outputs:
-    --------------------------------------------------------------------------
-     Command Window Print
-
-    **************************************************************************
-    * Python HGS 1.0 from Matlab HGS 2.1
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Args:
+        name (str): Case-sensitive search string.
+        complete (bool): Search the full database names when True.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+    '''
     name_base = hgs_data["name"] if not complete else hgs_data["nameback"]
 
     # Search species

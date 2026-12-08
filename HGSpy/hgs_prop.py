@@ -1,17 +1,18 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Prop main functions
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
 import numpy as np
 
-from HGSpy.hgs import HGSData
+from HGSpy.hgs import _DEFAULT_DATA
+from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 from HGSpy.definitions import R
@@ -184,96 +185,61 @@ def hgs_prop_ids(ids, n, T, P, args, hgs_data):
 
 
 @cr("HGS.single")
-def hgs_single(species, prop, T, P, hgs_data=HGSData.load()):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_single(species, prop, T, P, *, hgs_data=_DEFAULT_DATA):
+    '''Evaluate one thermodynamic property on a one-mole basis.
 
-    res = hgs_single(species, prop, T, P)
+    For polynomial coefficients use HGSData.coefs. The legacy coef key calls
+    a missing database method.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    Args:
+        species (str): Species name.
+        prop (str): Property key: mm, cp, cv, h, s, g, rg, gamma or a (case-insensitive).
+        T (float): Temperature (K).
+        P (float): Absolute pressure (bar).
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    hgs_single returns the property of a species
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    species --> String or numbers of species
-    prop --> Property requested (see below)
-    T --> [K] Temperature
-    P --> [bar] Pressure
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    res --> Property result
-              mm [g/mol]
-              cp [kJ/(mol*K)]
-              cv [kJ/(mol*K)]
-              h [kJ/mol]
-              s [kJ/(mol*K)]
-              g [kJ/mol]
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        float: Molar mass (g/mol), Cp, Cv or S (kJ/(mol K)), H or G (kJ/mol), Rg (kJ/(kg K)),
+            gamma or sound speed (m/s), according to prop.
+    '''
     if not prop.lower() in ["mm", "cp", "cv", "h", "s", "g", "rg", "gamma", "a", "coef"]:
         raiseError(f"Property {prop} not understood!")
     if type(T) in (float, int, np.float64, np.float32):
         T = [T]
 
+    species = [species] if isinstance(species, str) else species
     ids = hgs_data.id(species)
     n = [1]
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n, T = hgs_data.rebuild(species, [1], T)
+        species, n, T = _rebuild_state(species, [1], T, hgs_data)
         ids = hgs_data.id(species)
 
     return hgs_prop_ids(ids, n, T, P, [prop], hgs_data)[0]
 
 
 @cr("HGS.prop")
-def hgs_prop(species, n, T, P, *args, hgs_data=HGSData.load()):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
+    '''Evaluate thermodynamic properties for the specified amounts.
 
-    var = hgs_prop(species, n, T, P, *args)
+    Entropy and Gibbs energy use gas partial pressures. For coefficients
+    use HGSData.coefs. The legacy coef key calls a missing database method.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    Args:
+        species (list[str]): Species names in composition order.
+        n (sequence): Amount of each species (mol).
+        T (float or sequence): Temperature (K), shared or per species.
+        P (float): Absolute pressure (bar).
+        args (str): Property keys in return order. With no keys, return Mm (g/mol), Cp and Cv
+            (kJ/K), H (kJ), S (kJ/K), G (kJ), Rg (kJ/(kg K)), gamma (dimensionless) and a (m/s)
+            in this order.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    hgs_prop returns the properties of the mixture of gasses
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    species --> String or numbers of species
-    prop --> Property requested (see below)
-    T --> [K] Temperature
-    P --> [bar] Pressure
-    *args --> Expected return: 'Mm' 'Cp' 'Cv' 'H' 'S' 'G' 'Rg' 'gamma' 'a'
-                                                       If it is empty, all the properties will be
-                                                       return
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    var --> Property result
-              mm [g/mol]
-              cp [kJ/K]
-              cv [kJ/K]
-              h [kJ]
-              s [kJ/K]
-              g [kJ]
-              Rg [kJ/(kg*K)]
-              gamma
-              a [m/s]
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        float or list: A scalar for one requested property, otherwise a list in request order.
+    '''
     if type(species) is str:
         species = [species]
     if type(n) in (float, int, np.float64, np.float32):
@@ -291,8 +257,11 @@ def hgs_prop(species, n, T, P, *args, hgs_data=HGSData.load()):
     ids = hgs_data.id(species)
     # Rebuild mixtures
     if np.max(ids) >= len(hgs_data):
-        species, n, T = hgs_data.rebuild(species, n, T)
+        species, n, T = _rebuild_state(species, n, T, hgs_data)
         ids = hgs_data.id(species)
 
     # Return properties
-    return hgs_prop_ids(ids, n, T, P, args, hgs_data)
+    values = hgs_prop_ids(ids, n, T, P, args, hgs_data)
+    if len(args) == 1 and values:
+        return values[0]
+    return values

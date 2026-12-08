@@ -1,44 +1,27 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Mixture main functions
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.utils import raiseError
 
 
-def hgs_print_info(name, hgs_data):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_print_info(name, *, hgs_data=_DEFAULT_DATA):
+    '''Print the elemental composition and molar mass of a species or the percentages of a mixture.
 
-    hgs_print_info(name, **kwargs)
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_print_info finds the species and the mixtures that contains the (name) in
-    his name.
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    name --> String of species
-    **kwargs --> complete= to enable the full name return
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
-    ids = hgs_data.id(name)
+    Args:
+        name (str): Database name.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+    '''
+    ids = hgs_data.id([name] if isinstance(name, str) else name)
 
     if not len(ids) == 1:
         raiseError("Please call HGSprintInfo with just a component")

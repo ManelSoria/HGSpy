@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+from HGSpy import g
 from HGSpy.hgs import HGSData
 from io import StringIO
 import sys
@@ -53,13 +54,10 @@ class TestHGSData(unittest.TestCase):
             self.assertTrue(False)
 
 
-    @patch('HGSpy.hgs_rebuild')
-    def test_rebuild(self, mock_hgs_rebuild):
-        hgs_data = HGSData(self.sample_data)
-        mock_hgs_rebuild.return_value = (['species1', 'species2'], [0.5, 0.5], [300, 300])
-        if self.assertRaises(Exception,hgs_data.rebuild(['species1', 'species2'], [0.5, 0.5], [300, 300]),
-                         (['species1', 'species2'], [0.5, 0.5], [300, 300])):
-            self.assertTrue(False)
+    def test_rebuild(self):
+        db = HGSData(self.sample_data)
+        self.assertEqual(db.rebuild(['species1', 'species2'], [0.5, 0.5]),
+                         (['species1', 'species2'], [0.5, 0.5]))
 
     @patch('HGSpy.hgs_print_info')
     def test_print_info(self, mock_hgs_print_info):
@@ -89,17 +87,55 @@ class TestHGSData(unittest.TestCase):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.cp(0, 500), 2602432881.4693513, places=4)
 
+    def test_cp_from_coefficients(self):
+        from HGSpy import R, cp
+        self.assertAlmostEqual(cp([1, 2, 3, 4, 5, 6, 7], 2.), 129 * R)
+        db = HGSData(self.sample_data)
+        for T, interval in [(999., 'lv'), (1000., 'lv'), (1001., 'hv')]:
+            with self.subTest(T=T):
+                self.assertEqual(db.cp(0, T), cp(self.sample_data[interval][0], T))
+
+    def test_cv_from_cp(self):
+        from HGSpy import R, cv
+        self.assertAlmostEqual(cv(0.030), 0.030 - R)
+
     def test_cv(self):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.cv(0, 500), 2602432881.4610367, places=4)
+
+    def test_h_from_coefficients(self):
+        from HGSpy import R, h
+        self.assertAlmostEqual(h([1, 2, 3, 4, 5, 6, 7], 2.), 68 * R)
+        db = HGSData(self.sample_data)
+        for T, interval in [(999., 'lv'), (1000., 'lv'), (1001., 'hv')]:
+            with self.subTest(T=T):
+                self.assertEqual(db.h(0, T), h(self.sample_data[interval][0], T))
 
     def test_h(self):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.h(0, 500), 260347635896.8351, places=4)
 
+    def test_s_from_coefficients(self):
+        from math import log
+        from HGSpy import R, s
+        a = [1., 1., 2., 3., 4., 99., 5.]
+        standard = R * (log(2.) + 35.)
+        self.assertAlmostEqual(s(a, 2., 0., 'G'), standard)
+        self.assertAlmostEqual(s(a, 2., 4., 'S'), standard)
+        self.assertAlmostEqual(s(a, 2., 4., 'G'), standard - R * log(4.))
+        self.assertAlmostEqual(s(a, 2., 4., 'G', Pref=2.), standard - R * log(2.))
+        with self.assertRaises(TypeError):
+            s(a, 2., 4., 'G', 2.)
+
     def test_s(self):
         hgs_data = HGSData(self.sample_data)
         self.assertAlmostEqual(hgs_data.s(0, 500, 1), 650956221.5934553, places=4)
+
+    def test_g_from_properties(self):
+        self.assertAlmostEqual(g(0.2, 10., 300.), -50.)
+        db = HGSData(self.sample_data)
+        S = db.s(0, 500., 4., Pref=2.)
+        self.assertEqual(db.g(0, 500., 4., Pref=2.), g(S, db.h(0, 500.), 500.))
 
     def test_g(self):
         hgs_data = HGSData(self.sample_data)

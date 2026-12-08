@@ -65,7 +65,7 @@ class HGSisentropicTestCase(unittest.TestCase):
                             HGSData().new(copy.deepcopy(self.data)))
 
     @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_solver')
+    @patch('HGSpy.hgs_isentropic._eqcond_ids')
     def test_hgs_isentropic_ids(self, mock_hgs_solver, mock_hgs_prop):
         # Mock dependencies
         mock_hgs_solver.side_effect = [[1, 1, 1]]
@@ -82,7 +82,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
     @patch('HGSpy.hgs_isentropic.hgs_secant')
     @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_solver')
+    @patch('HGSpy.hgs_isentropic._eqcond_ids')
     def test_hgs_isentropic_ids_M(self, mock_hgs_solver, mock_hgs_prop, mock_hgs_secant):
         # Mock dependencies
         mock_hgs_secant.side_effect = [[1, [1,1,1], 1]]
@@ -103,14 +103,14 @@ class HGSisentropicTestCase(unittest.TestCase):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
-        hgs_isentropic(['species1', 'species2'], [2, 1], 1000, 1, 'P', 100, hgs_data=mock_hgsdata)
+        hgs_isentropic(['species1', 'species2'], [2, 1], 1000, 1, 'shifting', 'P', 100, hgs_data=mock_hgsdata)
 
     @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
     def test_hgs_isentropic_other(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
-        hgs_isentropic(['species1', 'species2'], [2, 1], [1000, 1000], 1, 'P', 100,
+        hgs_isentropic(['species1', 'species2'], [2, 1], [1000, 1000], 1, 'shifting', 'P', 100,
                        hgs_data=mock_hgsdata)
 
     @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
@@ -119,7 +119,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
-        hgs_isentropic(['mixture1'], [1], 1000, 1, 'P', 100, hgs_data=mock_hgsdata)
+        hgs_isentropic(['mixture1'], [1], 1000, 1, 'shifting', 'P', 100, hgs_data=mock_hgsdata)
 
     @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
     def test_hgs_isentropic_H(self, mock_hgs_isentropic_ids):
@@ -127,7 +127,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
-        hgs_isentropic(['mixture1'], [1], 1000, 1, 'M', 100, hgs_data=mock_hgsdata)
+        hgs_isentropic(['mixture1'], [1], 1000, 1, 'shifting', 'M', 100, hgs_data=mock_hgsdata)
 
     @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
     def test_hgs_isentropic_mr(self, mock_hgs_isentropic_ids):
@@ -135,7 +135,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
-        hgs_isentropic(['mixture1'], [1], [1000], 1, 'M', 100, hgs_data=mock_hgsdata)
+        hgs_isentropic(['mixture1'], [1], [1000], 1, 'shifting', 'M', 100, hgs_data=mock_hgsdata)
 
 
 

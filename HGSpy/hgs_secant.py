@@ -1,12 +1,12 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Solvers
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
 import numpy as np
@@ -16,63 +16,34 @@ from HGSpy.cr import cr, cr_start, cr_stop
 
 # Secant algorithm
 # @cr('HGS.secant')
-def hgs_secant(fun, n0, opt_sec, ilevel=0):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_secant(fun, n0, options=None, *, ilevel=0):
+    '''Find a bracketed root using secant and bisection steps.
 
-    species, n, Gmin = hgs_secant(fun, n0, opt_sec)
+    Args:
+        fun (callable): Function of trial value and composition returning residual and updated
+            composition.
+        n0 (sequence): Initial amount of each species (mol). Include possible products at zero
+            mol.
+        options (dict): Optional overrides. The default bracket is [300, 4000], with
+            maxiter=200, epsx=5 and epsy=1. The bisection threshold fchange is 50.
+            Brackets wider than maxrange=1500 trigger a quadratic estimate with
+            half-width dTp=100. Set info=1 to print iterations (default 0).
+        ilevel (int): Suffix distinguishing nested timing channels.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_secant solves a function using a combination of the secant method and
-    bisection method
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    fun --> Function
-    n0 --> [mol] Initial mixture
-    opt_sec --> Dictionary with the options for the secant method.
-                                    "xmin": [K] Temperature minimum for the solver;
-                                    "xmax" [K] Temperature maximum for the solver;
-                                    "maxiter" Max iterations for the solver;
-                                    "epsx" Diferential T where the solver reachs the solution;
-                                    "epsy" Diferential S where the solver reachs the solution;
-                                    "fchange" T difference where secant method is
-                                                     changed by bisection method;
-                                    "tipo" Select between: 'Frozen' for frozen flow
-                                                                              'Shifting' for shifting flow
-                                    "info" Detailed info == 1; No info == 0.
-                                    "dTp" Improve the velocity with the approximation of
-                                              parabola. +- dTp
-                    opt_sec = {"xmin": 300, "xmax": 4000, "maxiter": 200,
-                                       "epsx": 0.1, "epsy": 1, "tipo": "Shifting",
-                                       "fchange": 500, "info": 0, "dTp": 100}
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    Tp --> [K] Final temperature
-    n --> [mol] Final mixture
-    flag --> Solver error detection:
-                              1  Solver has reached the solution
-                             -1  Solver failed. Maximum iterations
-                             -2  Solver failed. Initial sign change not found
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Root, composition at the root and solver status. Solver status: 1 for
+            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+    '''
+    settings = options or {}
     cr_start("HGS.secant", ilevel)
-    x1 = opt_sec["xmin"]
-    x2 = opt_sec["xmax"]
-    maxiter = opt_sec["maxiter"]
-    epsx = opt_sec["epsx"]
-    epsy = opt_sec["epsy"]
-    fchange = opt_sec["fchange"]
-    info = opt_sec["info"]
-    dTp = opt_sec["dTp"]
+    x1 = settings.get("xmin", 300)
+    x2 = settings.get("xmax", 4000)
+    maxiter = settings.get("maxiter", 200)
+    epsx = settings.get("epsx", 5)
+    epsy = settings.get("epsy", 1)
+    fchange = settings.get("fchange", 50)
+    info = settings.get("info", 0)
+    dTp = settings.get("dTp", 100)
 
     y1, n1 = fun(x1, n0)
     y2, n2 = fun(x2, n0)
@@ -83,7 +54,7 @@ def hgs_secant(fun, n0, opt_sec, ilevel=0):
         cr_stop("HGS.secant", ilevel)
         return Tp, n, flag
 
-    if x2 - x1 > 1500:  # Try to fit to a parabola and solve the eq.
+    if x2 - x1 > settings.get("maxrange", 1500):  # Try to fit to a parabola and solve the eq.
         x3 = (x2 + x1) / 2
         y3, _ = fun(x3, n0)
         a = (y1 - (y2 - y3) / (x2 - x3) * x1 - y3 + x3 * (y2 - y3) / (x2 - x3)) / (
@@ -92,32 +63,35 @@ def hgs_secant(fun, n0, opt_sec, ilevel=0):
         b = (y2 - y3 + a * x3**2 - a * x2**2) / (x2 - x3)
         c = y3 - a * x3**2 - b * x3
 
-        xsol = [None, None]
-        # Solution of the parabola
-        xsol[0] = (-b + np.sqrt(b**2 - 4 * a * c)) / (2 * a)
-        xsol[1] = (-b - np.sqrt(b**2 - 4 * a * c)) / (2 * a)
+        # A linear fit needs no quadratic refinement.
+        if a != 0 and b**2 - 4 * a * c >= 0:
+            xsol = [None, None]
+            # Solution of the parabola
+            xsol[0] = (-b + np.sqrt(b**2 - 4 * a * c)) / (2 * a)
+            xsol[1] = (-b - np.sqrt(b**2 - 4 * a * c)) / (2 * a)
 
-        if xsol[0] >= x1:
-            x1p = xsol[0] - dTp
-            x2p = xsol[0] + dTp
-        else:
-            x1p = xsol[1] - dTp
-            x2p = xsol[1] + dTp
+            if xsol[0] >= x1:
+                x1p = xsol[0] - dTp
+                x2p = xsol[0] + dTp
+            else:
+                x1p = xsol[1] - dTp
+                x2p = xsol[1] + dTp
 
-        # Don't allow the current range to extend the range specified
-        if x1p < x1:
-            x1p = x1
-        if x2p > x2:
-            x2p = x2
+            # Don't allow the current range to extend the range specified
+            if x1p < x1:
+                x1p = x1
+            if x2p > x2:
+                x2p = x2
 
-        y1p, n1 = fun(x1p, n0)
-        y2p, n2 = fun(x2p, n0)
+            y1p, n1p = fun(x1p, n0)
+            y2p, n2p = fun(x2p, n0)
 
-        if y1p * y2p < 0:  # Parabola method is okay
-            x1 = x1p
-            y1 = y1p
-            x2 = x2p
-            y2 = y2p
+            if y1p * y2p < 0:  # Parabola method is okay
+                n1, n2 = n1p, n2p
+                x1 = x1p
+                y1 = y1p
+                x2 = x2p
+                y2 = y2p
 
     flag = -1  # We assume we are not solving it
     Bisec = False

@@ -63,10 +63,10 @@ H_O2_HGS  = HGS.single('O2','h',Tref,Pin)*n[1]
 Hin = H_H2_HGS - deltaH_H2 + H_O2_HGS - deltaH_O2
 
 # Now, we run the combustion with HGStp
-Tcomb,ncomb,_,_  = HGS.Tp(species,n,'H',Hin,Pin)
+Tcomb,_,ncomb,_  = HGS.Tp(species,n,'H',Hin,Pin)
 
 # Now, we run the isentropic expansion
-Tis,nis,_,M2,_,_ = HGS.isentropic(species,ncomb,Tcomb,Pin,'P',Pexit)
+Tis,_,nis,M2,_,_ = HGS.isentropic(species,ncomb,Tcomb,Pin,'shifting','P',Pexit)
 
 # Comparing results
 print('After the combustion')

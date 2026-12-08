@@ -24,7 +24,7 @@ P0      = 62
 Pa      = 0        # Vacuum
 Hin     = -19.0609 # kJ (liquid inlet, obtained with INIST)
 
-Tp,npp,_,_ = HGS.Tp(species,n0,'H',Hin,P0)
+Tp,_,npp,_ = HGS.Tp(species,n0,'H',Hin,P0)
 
 
 ## Nozzle expansion
@@ -72,7 +72,7 @@ ax.invert_xaxis()
 plt.xlabel('P [bar]')
 plt.ylabel('Mach []')
 # We can find the exact throat pressure with:
-_,_,_,_,Pt,flag = HGS.isentropic(species,npp,Tp,P0,'M',1)
+_,_,_,Pt,flag,_ = HGS.isentropic(species,npp,Tp,P0,'shifting','M',1)
 plt.plot([Pt,Pt],[0,6],'r')
 
 plt.figure()

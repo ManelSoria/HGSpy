@@ -125,7 +125,6 @@ build = [
 
 dev = [
   "parameterized ~= 0.9.0",
-  "black ~= 24.4.2"
 ]
 
 
@@ -141,6 +140,7 @@ dev = [
 # what's used to render the link text on PyPI.
 [project.urls]  # Optional
 "Homepage"    = "https://github.com/ManelSoria/HGSpy"
+"Documentation" = "https://manelsoria.github.io/HGSpy/"
 "Bug Reports" = "https://github.com/ManelSoria/HGSpy/issues"
 "Source"      = "https://github.com/ManelSoria/HGSpy"
 
@@ -155,18 +155,3 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["HGSpy", "HGSpy.data"]
-
-
-[tool.black]
-line-length = 99
-target-version = ['py311']
-exclude = '''
-/(
-    \.git
-  | \*venv
-  | build
-  | dist
-  | test
-  | Examples
-)/
-'''

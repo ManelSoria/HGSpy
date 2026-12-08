@@ -11,21 +11,21 @@ class HGSIdTestCase(unittest.TestCase):
     @patch('HGSpy.hgs_id.find_hgs_id')
     def test_hgs_id(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data))
-        _ = hgs_id(['species1', 'species2'], data, raise_error=True)
+        _ = hgs_id(['species1', 'species2'], raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 2)
 
     @patch('HGSpy.hgs_id.find_hgs_id')
     def test_hgs_id_str(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data))
-        _ = hgs_id('species1', data, raise_error=True)
+        _ = hgs_id('species1', raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 1)
 
     @patch('HGSpy.hgs_id.find_hgs_id')
     def test_hgs_id_mixture(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture), )
-        _ = hgs_id(['mixture1'], data, raise_error=True)
+        _ = hgs_id(['mixture1'], raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 1)
 
@@ -34,7 +34,16 @@ class HGSIdTestCase(unittest.TestCase):
     def test_hgs_id_fail(self, mock_print, mock_cr):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))
         with self.assertRaises(SystemExit):
-            _ = hgs_id([1], data, raise_error=True)
+            _ = hgs_id([1], raise_error=True, hgs_data=data)
+
+    def test_elements(self):
+        from HGSpy import elements
+        data = HGSData.new(**copy.deepcopy(mock_data))
+        expected = (['atom1', 'atom2'], [3, 1])
+        index = hgs_id('species2', hgs_data=data)
+        self.assertEqual(elements('species2', hgs_data=data), expected)
+        self.assertEqual(elements(index, hgs_data=data), expected)
+        self.assertEqual(elements('CO2'), (['C', 'O'], [1, 2]))
 
     def test_find_hgsdata(self):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))

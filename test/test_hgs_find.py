@@ -14,7 +14,7 @@ class HGSFindTestCase(unittest.TestCase):
 
         sys.stdout = captured_output
 
-        hgs_find('species', False, data)
+        hgs_find('species', False, hgs_data=data)
         captured_output.seek(0)
         output = captured_output.getvalue()
 
@@ -31,7 +31,7 @@ class HGSFindTestCase(unittest.TestCase):
 
         sys.stdout = captured_output
 
-        hgs_find('species', True, data)
+        hgs_find('species', True, hgs_data=data)
         captured_output.seek(0)
         output = captured_output.getvalue()
 
@@ -46,7 +46,7 @@ class HGSFindTestCase(unittest.TestCase):
 
         sys.stdout = captured_output
 
-        hgs_find('mixture', True, data)
+        hgs_find('mixture', True, hgs_data=data)
         captured_output.seek(0)
         output = captured_output.getvalue()
 
@@ -61,7 +61,7 @@ class HGSFindTestCase(unittest.TestCase):
 
         sys.stdout = captured_output
 
-        hgs_find('1', False, data)
+        hgs_find('1', False, hgs_data=data)
         captured_output.seek(0)
         output = captured_output.getvalue()
 
@@ -76,7 +76,7 @@ class HGSFindTestCase(unittest.TestCase):
 
         sys.stdout = captured_output
 
-        hgs_find('species2', False, data)
+        hgs_find('species2', False, hgs_data=data)
         captured_output.seek(0)
         output = captured_output.getvalue()
 

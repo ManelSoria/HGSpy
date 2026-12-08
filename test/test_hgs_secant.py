@@ -7,6 +7,23 @@ from HGSpy.hgs_secant import hgs_secant
 
 
 class HGSSecantTestCase(unittest.TestCase):
+    def test_public_defaults_and_overrides(self):
+        from HGSpy import secant
+
+        calls = []
+        def residual(x, n):
+            calls.append(x)
+            return x - 900., n
+
+        self.assertIs(secant, hgs_secant)
+        self.assertEqual(secant(residual, [1.]), (900., [1.], 1))
+        self.assertEqual(calls[:3], [300, 4000, 2150])
+        calls.clear()
+        settings = {"xmin": 100., "maxrange": 5000.}
+        self.assertEqual(secant(residual, [1.], settings, ilevel=1), (900., [1.], 1))
+        self.assertEqual(calls, [100., 4000, 900.])
+        self.assertEqual(settings, {"xmin": 100., "maxrange": 5000.})
+
 
     @patch('HGSpy.hgs_secant.cr_start')
     @patch('HGSpy.hgs_secant.cr_stop')

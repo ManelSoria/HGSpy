@@ -374,7 +374,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_id.side_effect = [[0, 1]]
         mock_len.side_effect = [2]
         mock_hgs_prop_ids.side_effect = [['success']]
-        res = hgs_single(['species1', 'species2'], properties, [300], 12, mock_hgsdata)
+        res = hgs_single(['species1', 'species2'], properties, [300], 12, hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()
         self.assertEqual(mock_hgs_prop_ids.call_count, 1)
         mock_id.assert_called()
@@ -394,11 +394,11 @@ class TestAddMixtureData(unittest.TestCase):
     @patch('HGSpy.hgs_prop.hgs_prop_ids')
     def test_hgs_single_mixture(self, properties, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                 mock_id, mock_rebuild):
-        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5], 300)]
+        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
         mock_id.side_effect = [[0, 3], [0, 1]]
         mock_len.side_effect = [2]
         mock_hgs_prop_ids.side_effect = [['success']]
-        res = hgs_single(['species1', 'species2'], properties, [300], 12, mock_hgsdata)
+        res = hgs_single(['species1', 'species2'], properties, [300], 12, hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()
         self.assertEqual(mock_hgs_prop_ids.call_count, 1)
         mock_id.assert_called()
@@ -416,12 +416,12 @@ class TestAddMixtureData(unittest.TestCase):
     def test_hgs_single_wrong_property(self, mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                        mock_id,
                                        mock_rebuild):
-        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5], 300)]
+        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
         mock_id.side_effect = [[0, 3], [0, 1]]
         mock_len.side_effect = [2]
         mock_hgs_prop_ids.side_effect = [['success']]
         with self.assertRaises(SystemExit):
-            _ = hgs_single(['species1', 'species2'], 'not_exist_prop', [300], 12, mock_hgsdata)
+            _ = hgs_single(['species1', 'species2'], 'not_exist_prop', [300], 12, hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_not_called()
 
     @parameterized.expand([
@@ -444,7 +444,7 @@ class TestAddMixtureData(unittest.TestCase):
                               mock_id, mock_rebuild):
         mock_id.side_effect = [[0]]
         mock_len.side_effect = [2]
-        mock_hgs_prop_ids.side_effect = ['success']
+        mock_hgs_prop_ids.side_effect = [['success']]
         res = hgs_prop(config_species, config_mols, config_temp, config_pressure, 'mm',
                        hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()
@@ -473,10 +473,10 @@ class TestAddMixtureData(unittest.TestCase):
     def test_hgs_prop_mixture(self, config_species, config_mols, config_temp, config_pressure,
                               mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                               mock_id, mock_rebuild):
-        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5], 300)]
+        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
         mock_id.side_effect = [[0, 3], [0, 1]]
         mock_len.side_effect = [2]
-        mock_hgs_prop_ids.side_effect = ['success']
+        mock_hgs_prop_ids.side_effect = [['success']]
         res = hgs_prop(config_species, config_mols, config_temp, config_pressure, 'mm',
                        hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_called()
@@ -495,7 +495,7 @@ class TestAddMixtureData(unittest.TestCase):
     @patch('builtins.print')
     def test_hgs_prop_length_diff(self, mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                   mock_id, mock_rebuild):
-        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5], 300)]
+        mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
         mock_id.side_effect = [[0, 3], [0, 1]]
         mock_len.side_effect = [2]
         mock_hgs_prop_ids.side_effect = [['success']]

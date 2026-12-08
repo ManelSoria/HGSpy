@@ -1,48 +1,33 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 HGS Mixture main functions
 
 By Caleb Fuster, Manel Soria and Arnau Miró
 ESEIAAT UPC      
-***********************************************************************************************************
+***************************************************************************************************
 """
 
 import numpy as np
 
+from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 
 
 @cr("HGS.add_mixture")
-def hgs_add_mixture(name, species, percent, hgs_data):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_add_mixture(name, species, percent, *, hgs_data=_DEFAULT_DATA):
+    '''Register a mixture in the supplied database.
 
-    hgs_add_mixture(name, species, percent)
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_add_mixture add a mixture to the HGSdata database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    name --> Name of the mixture f.e. 'Air'
-    species --> species from the mixture f.e. {,...}
-    percent --> Percentage of each species in the mixture [,...]
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
-    if not None in hgs_data.id(name, raise_error=False):
+    Args:
+        name (str): New mixture name.
+        species (list[str]): Species names in composition order.
+        percent (sequence): Mole percentages of the components, in species order.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+    '''
+    if hgs_data.id(name, raise_error=False) is not None:
         raiseError("Ups,.. this name is already used")
 
     ids = hgs_data.id(species, raise_error=False)
@@ -62,10 +47,10 @@ def hgs_add_mixture(name, species, percent, hgs_data):
         name = name[:]
 
     lm = len(hgs_data["mm"])
-    if np.max(ids) > lm:
+    if np.max(ids) >= lm:
         buildS, buildP = [], []
         for ii in range(len(ids)):
-            if ids[ii] > lm:
+            if ids[ii] >= lm:
                 for jj in range(len(hgs_data["cspec"][ids[ii] - lm])):
                     buildS.append(hgs_data["cspec"][ids[ii] - lm][jj])
                     buildP.append(hgs_data["cper"][ids[ii] - lm][jj] * percent[ii] / 100)
@@ -80,84 +65,43 @@ def hgs_add_mixture(name, species, percent, hgs_data):
     hgs_data["cspec"].append(species)
     hgs_data["cper"].append(percent)
 
-    return hgs_data
-
 
 @cr("HGS.subt_mixture")
-def hgs_subt_mixture(name, hgs_data):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_subt_mixture(name, *, hgs_data=_DEFAULT_DATA):
+    '''Remove a named mixture from the supplied database.
 
-    hgs_subt_mixture(name)
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_subt_mixture eliminates a mixture from the HGSdata database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    name --> Name of the mixture f.e. 'Air'
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Args:
+        name (str): Existing mixture name.
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
+    '''
     ids = hgs_data.id(name, raise_error=False)
-    if None in ids:
-        raiseError("Ups,.. this name is not used in HGSdata")
+    if ids is None or ids < len(hgs_data):
+        raiseError("Expected the name of a registered mixture")
 
-    delet = ids[0] - len(hgs_data["mm"])
+    delet = ids - len(hgs_data["mm"])
     hgs_data["comb"].pop(delet)
     hgs_data["cspec"].pop(delet)
     hgs_data["cper"].pop(delet)
 
-    return hgs_data
-
 
 @cr("HGS.rebuild")
-def hgs_rebuild(species, n, T, hgs_data):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+def hgs_rebuild(species, n, *, hgs_data=_DEFAULT_DATA):
+    '''Expand named mixtures and sum the amounts of repeated species.
 
-    species, n = hgs_rebuild(species, n)
+    Args:
+        species (list[str]): Species names in composition order.
+        n (sequence): Amount of each species (mol).
+        hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
+            mixtures.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    hgs_rebuild transform the mixtures in to their species. It also transforms
-    the mols of the mixtures with the proportions assigned.
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    species --> String or numbers of species
-    n --> [mols] Mols
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    species --> String of species
-    n --> [mols] Mols
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        tuple: Expanded species and corresponding amounts (mol).
+    '''
     if type(species) is str:
         species = [species]
     if type(n) in (float, int, np.float64, np.float32):
         n = [n]
-    if type(T) in (float, int, np.float64, np.float32):
-        T = [T] * len(species)
-    if len(T) == 1:
-        T = [T[0]] * len(species)
-
     if type(species[0]) is int:
         nspec = [None] * len(species)
         for ii in range(len(species)):
@@ -170,24 +114,20 @@ def hgs_rebuild(species, n, T, hgs_data):
     # Find the species of the mixture
     newspecies = []
     newn = []
-    newT = []
     idstopop = []
     for i, s in enumerate(species):
-        ids = hgs_data.id(s)[0]
+        ids = hgs_data.id(s)
         if ids >= len(hgs_data):
             ids -= len(hgs_data)
             idstopop.append(i)
             newspecies += [spec for spec in hgs_data["cspec"][ids]]
             newn += [n[i] * nsp / 100 for nsp in hgs_data["cper"][ids]]
-            newT += [T[i] for spec in hgs_data["cspec"][ids]]
 
     # Substitute mixtures by their species
     species = [s for i, s in enumerate(species) if i not in idstopop]
     n = [nn for i, nn in enumerate(n) if i not in idstopop]
-    T = [tt for i, tt in enumerate(T) if i not in idstopop]
     species += newspecies
     n += newn
-    T += newT
 
     # Get the unique species
     Elem = np.unique(species)
@@ -200,4 +140,20 @@ def hgs_rebuild(species, n, T, hgs_data):
         n = nun
         species = Elem.tolist()
 
-    return species, n, T
+    return species, n
+
+
+def _rebuild_state(species, n, T, hgs_data):
+    '''Expand an inlet composition while keeping each component at its inlet temperature.'''
+    if len(set(T)) == 1:
+        names, amounts = hgs_data.rebuild(species, n)
+        return names, amounts, [T[0]] * len(names)
+
+    # Combine only components at the same temperature to preserve inlet enthalpy.
+    amounts = {}
+    for name, amount, temperature in zip(species, n, T):
+        names, moles = hgs_data.rebuild([name], [amount])
+        for component, moles_i in zip(names, moles):
+            key = component, temperature
+            amounts[key] = amounts.get(key, 0.) + moles_i
+    return [k[0] for k in amounts], list(amounts.values()), [k[1] for k in amounts]

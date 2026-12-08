@@ -1,12 +1,12 @@
 """
-***********************************************************************************************************
+***************************************************************************************************
 HGS CHEMICAL EQUATION SOLVER
 
 Data downloading routines
 
 By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***********************************************************************************************************
+ESEIAAT UPC
+***************************************************************************************************
 """
 
 import os, urllib.request, numpy as np
@@ -96,30 +96,15 @@ def parse_chemkin_elem(e):
 
 @cr("HGS.download")
 def download(download=True, info=False):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Parse the Burcat data and construct a species database.
 
-     hgs_data_download(**kwargs)
+    Args:
+        download (bool): Fetch the raw data first. False reads the packaged raw file.
+        info (bool): Print parsing details.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-     downloads HGS database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-     **kwargs --> download= To download the database from internet
-                              info= To show the evolution of the database building
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-     * Python HGS 1.0 from Matlab HGS 2.0
-     * By Caleb Fuster, Manel Soria and Arnau Miró
-     * ESEIAAT UPC
-    """
+    Returns:
+        HGSData: Newly constructed database.
+    '''
     # ----- Downloading database ------ #
     if download:
         print("Downloading HGS database - \n")

@@ -93,7 +93,7 @@ for rof in [2,3,4,5,6]:
 	# We use the previous value of T2 to begin the iterations
 	# fzero is more robust solver in this case, but decreasing the
 	# tolerance we can solve the problem with fsolve, that is faster
-	T2,_,_,vt,_,_ = HGS.isentropic(species,ni_calc,Tc,Pc,'P',P2)
+	T2,_,_,_,_,vt = HGS.isentropic(species,ni_calc,Tc,Pc,'shifting','P',P2)
 	T2s           = T2
 	
 	print('Nozzle outlet temperature T2=%f'%T2)

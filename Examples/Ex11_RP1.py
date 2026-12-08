@@ -13,8 +13,8 @@ HGS.set_options('warnings',False) # Deactivate warnings
 
 
 # lets see what are RP1 and Air7921
-print( HGS.rebuild('RP1',1,1) )
-print( HGS.rebuild('air7921',1,1) )
+print( HGS.rebuild('RP1',1) )
+print( HGS.rebuild('air7921',1) )
 
 
 # now RP1 can be used as a single species
