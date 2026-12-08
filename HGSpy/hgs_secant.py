@@ -11,7 +11,7 @@ ESEIAAT UPC
 
 import numpy as np
 
-from HGSpy.cr import cr, cr_start, cr_stop
+from HGSpy.cr import cr_block
 
 
 # Secant algorithm
@@ -34,8 +34,11 @@ def hgs_secant(fun, n0, options=None, *, ilevel=0):
         tuple: Root, composition at the root and solver status. Solver status: 1 for
             convergence, -1 for the iteration limit, -2 for an unbracketed root.
     '''
-    settings = options or {}
-    cr_start("HGS.secant", ilevel)
+    with cr_block("HGS.secant",ilevel):
+        return _secant(fun,n0,options or {})
+
+
+def _secant(fun,n0,settings):
     x1 = settings.get("xmin", 300)
     x2 = settings.get("xmax", 4000)
     maxiter = settings.get("maxiter", 200)
@@ -51,7 +54,6 @@ def hgs_secant(fun, n0, options=None, *, ilevel=0):
 
     if y1 * y2 > 0:  # No sign change, sorry !
         flag = -2  # Initial sign change not found
-        cr_stop("HGS.secant", ilevel)
         return Tp, n, flag
 
     if x2 - x1 > settings.get("maxrange", 1500):  # Try to fit to a parabola and solve the eq.
@@ -134,5 +136,4 @@ def hgs_secant(fun, n0, options=None, *, ilevel=0):
             x2 = xc
             n2 = n
 
-    cr_stop("HGS.secant", ilevel)
     return Tp, n, flag

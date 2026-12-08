@@ -25,9 +25,8 @@ class HGSSecantTestCase(unittest.TestCase):
         self.assertEqual(settings, {"xmin": 100., "maxrange": 5000.})
 
 
-    @patch('HGSpy.hgs_secant.cr_start')
-    @patch('HGSpy.hgs_secant.cr_stop')
-    def test_hgs_secant(self, mock_crstop, mock_crstart):
+    @patch('HGSpy.hgs_secant.cr_block')
+    def test_hgs_secant(self, mock_block):
         def fun(x,l):
             return x -20, l
         opt_sec = {
@@ -45,9 +44,8 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertEqual(res, 20)
 
-    @patch('HGSpy.hgs_secant.cr_start')
-    @patch('HGSpy.hgs_secant.cr_stop')
-    def test_hgs_secant_squared(self, mock_crstop, mock_crstart):
+    @patch('HGSpy.hgs_secant.cr_block')
+    def test_hgs_secant_squared(self, mock_block):
         def fun(x, l):
             return 0.0000001*x**2+ 2*x- 90, l
 
@@ -66,9 +64,8 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertAlmostEqual(res, 44.9999, places=4)
 
-    @patch('HGSpy.hgs_secant.cr_start')
-    @patch('HGSpy.hgs_secant.cr_stop')
-    def test_hgs_secant_squared_2(self, mock_crstop, mock_crstart):
+    @patch('HGSpy.hgs_secant.cr_block')
+    def test_hgs_secant_squared_2(self, mock_block):
         def fun(x, l):
             return -0.0000001 * x ** 2 - 2 * x + 90, l
 
@@ -87,9 +84,8 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertAlmostEqual(res, 44.9999, places=4)
 
-    @patch('HGSpy.hgs_secant.cr_start')
-    @patch('HGSpy.hgs_secant.cr_stop')
-    def test_hgs_secant_no_sign_change(self, mock_crstop, mock_crstart):
+    @patch('HGSpy.hgs_secant.cr_block')
+    def test_hgs_secant_no_sign_change(self, mock_block):
         def fun(x, l):
             return x - 20, l
 
@@ -108,9 +104,8 @@ class HGSSecantTestCase(unittest.TestCase):
         _, _, flag = hgs_secant(fun, [3], opt_sec, ilevel=0)
         self.assertEqual(flag, -2)
 
-        @patch('HGSpy.hgs_secant.cr_start')
-        @patch('HGSpy.hgs_secant.cr_stop')
-        def test_hgs_secant_out_of_iter(self, mock_crstop, mock_crstart):
+        @patch('HGSpy.hgs_secant.cr_block')
+        def test_hgs_secant_out_of_iter(self, mock_block):
             def fun(x, l):
                 return x - 20, l
 

@@ -5,6 +5,7 @@
 # Chrono module for performance profiling.
 #
 # Arnau Miro, Elena Terzic
+from contextlib import contextmanager
 import os
 
 import numpy as np, time as time_module, functools
@@ -201,9 +202,8 @@ def _report_serial(fname):
 
 
 def cr_reset():
-    '''Request a timing reset. The current implementation leaves the global channel table intact.
-    '''
-    CHANNEL_DICT = {}
+    """Clear all timing channels and their statistics."""
+    CHANNEL_DICT.clear()
 
 
 def cr_info(rank=-1):
@@ -266,6 +266,20 @@ def cr_time(ch_name, suff):
     return channel.elapsed(end)
 
 
+@contextmanager
+def cr_block(ch_name,suff=0):
+    """Time a block on the named channel with the optional numeric suffix."""
+    cr_start(ch_name,suff)
+    name = _addsuff(ch_name,suff)
+    active = CHANNEL_DICT[name]
+    try:
+        yield
+    finally:
+        # A reset inside the block discards its channel and accumulated time.
+        if CHANNEL_DICT.get(name) is active:
+            cr_stop(ch_name,suff)
+
+
 def cr(ch_name, suff=0):
     """
     Decorator for cr
@@ -274,12 +288,10 @@ def cr(ch_name, suff=0):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            if not os.getenv("UNITTEST", "False").lower() in ("true", "1", "t"):
-                cr_start(ch_name, suff)
-            out = func(*args, **kwargs)
-            if not os.getenv("UNITTEST", "False").lower() in ("true", "1", "t"):
-                cr_stop(ch_name, suff)
-            return out
+            if os.getenv("UNITTEST","False").lower() in ("true","1","t"):
+                return func(*args,**kwargs)
+            with cr_block(ch_name,suff):
+                return func(*args,**kwargs)
 
         return wrapper
 

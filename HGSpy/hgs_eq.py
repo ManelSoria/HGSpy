@@ -9,6 +9,8 @@ ESEIAAT UPC
 ***************************************************************************************************
 """
 
+from functools import lru_cache
+
 import numpy as np
 from scipy.optimize import minimize, Bounds
 
@@ -27,6 +29,18 @@ options = {
 
 
 # Parameters minimization
+@lru_cache(maxsize=1)
+def _element_matrix(composition):
+    elements = sorted({element for species in composition for element,count in species})
+    rows = {element:i for i,element in enumerate(elements)}
+    matrix = np.zeros((len(elements),len(composition)))
+    for column,species in enumerate(composition):
+        for element,count in species:
+            matrix[rows[element],column] += count
+    matrix.setflags(write=False)
+    return matrix
+
+
 def parameters_min(ids, n0, hgs_data):
     '''Build the constraints for Gibbs energy minimisation.
 
@@ -44,19 +58,13 @@ def parameters_min(ids, n0, hgs_data):
     bounds = Bounds([0] * len(ids), [np.inf] * len(ids))
 
     # Equality
-    Elems = np.unique([e for i in ids for e in hgs_data["ena"][i]])
+    names = hgs_data["ena"]
+    counts = hgs_data["nat"]
+    composition = tuple(tuple(zip(names[i],counts[i])) for i in ids)
+    Aeq = _element_matrix(composition)
+    beq = Aeq @ n0
+    linear = {"type":"eq","fun":lambda x: Aeq @ x - beq,"jac":lambda x: Aeq}
 
-    Aeq = np.zeros((len(Elems), len(ids)), np.double)
-    beq = np.zeros((len(Elems),), np.double)
-
-    for ii, e in enumerate(Elems):
-        for jj, q in enumerate(ids):
-            for kk, ee in enumerate(hgs_data["ena"][q]):
-                if ee == e:
-                    beq[ii] += n0[jj] * hgs_data["nat"][q][kk]
-                    Aeq[ii][jj] = hgs_data["nat"][q][kk]
-
-    linear = {"type": "eq", "fun": lambda x: np.dot(Aeq, x) - beq}
     return bounds, linear
 
 

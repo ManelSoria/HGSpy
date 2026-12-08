@@ -17,7 +17,7 @@ RAWDATA = os.path.join(DATAPATH, "DATA_7_coef.txt")
 from . import data
 from HGSpy.hgs import HGSData, cp, cv, h, s, g
 from HGSpy.definitions import R
-from HGSpy.cr import cr_start, cr_stop, cr_reset, cr_info
+from HGSpy.cr import cr_block, cr_start, cr_stop, cr_reset, cr_info
 from HGSpy.utils import set_options, get_options
 
 # HGS functions

@@ -12,7 +12,7 @@ ESEIAAT UPC
 import numpy as np
 
 from HGSpy.hgs import _DEFAULT_DATA
-from HGSpy.cr import cr, cr_stop
+from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 
 
@@ -49,7 +49,6 @@ def find_hgs_id(name, hgs_data, combination, ns, raise_error):
 
     if np.any(search) == 0 and np.any(search1) == 0:
         if raise_error:
-            cr_stop("HGS.id", 0)
             raiseError(f"hgs_id: {name} not found in the data base")
         else:
             return None
@@ -101,5 +100,4 @@ def hgs_id(species, *, raise_error=True, hgs_data=_DEFAULT_DATA):
     if type(species) is str:
         return find_hgs_id(species, hgs_data, combination, len(hgs_data), raise_error)
 
-    cr_stop("HGS.id", 0)
     raiseError("uhh ? hgs_id wrong data type")
