@@ -46,8 +46,7 @@ def hgs_nozzle(
         n0 (sequence): Inlet molar flow rate of each species (mol/s).
         T0 (float or sequence): Inlet temperature (K), shared or per species.
         P0 (float): Absolute inlet pressure (bar).
-        P (sequence of float): Absolute outlet pressures (bar). Supply floating point values for
-            floating point output arrays.
+        P (sequence of float): Absolute outlet pressures (bar).
         Pa (float): Absolute ambient pressure (bar).
         flow (str): Composition model, 'shifting' for local equilibrium or 'frozen' for fixed
             composition.
@@ -76,11 +75,11 @@ def hgs_nozzle(
         ids = hgs_data.id(species)
 
     # Total mass
-    mm = hgs_prop_ids(ids, n0, T0, P0, ["Mm"], hgs_data)[0]  # g/mol
-    m = np.sum(n0) * mm * 1e-3  # kg/s
+    inlet = hgs_prop_ids(ids, n0, T0, P0, ["S", "Mm", "H"], hgs_data)
+    m = np.sum(n0) * inlet[1] * 1e-3  # kg/s
 
     # Preallocate
-    P = np.array(P)
+    P = np.asarray(P,dtype=float)
     T = np.zeros_like(P)
     n = np.zeros((len(species), len(P)))
     M = np.zeros_like(P)
@@ -92,16 +91,14 @@ def hgs_nozzle(
     # Run loop
     for ii in range(len(P)):
         print("P = %f,  %i /%i" % (P[ii], ii + 1, len(P)))
-        T[ii], n[:, ii], _, M[ii], flag = hgs_isentropic_ids(
-            ids, n0, T0, P0, "P", P[ii], flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data
+        T[ii], n[:, ii], v[ii], M[ii], flag = hgs_isentropic_ids(
+            ids, n0, T0, P0, "P", P[ii], flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data,
+            inlet=inlet
         )
         if not flag == 1:
             raiseWarning("HGSnozzle failed to converge/1 flag=%d", flag)
-        Rg, a, Mm = hgs_prop_ids(
-            ids, n[:, ii], [T[ii]] * len(ids), P[ii], ["Rg", "a", "Mm"], hgs_data
-        )  # kJ/(kg*K), m/s, g/mol
+        Rg = hgs_prop_ids(ids, n[:, ii], [T[ii]] * len(ids), P[ii], ["Rg"], hgs_data)[0]
         rho = P[ii] * 1e5 / (Rg * 1000 * T[ii])  # kg/m^3 Convert bar to Pa g 2 kG
-        v[ii] = M[ii] * a  # m/s
         A[ii] = m / (v[ii] * rho)  # m^2
         F[ii] = m * v[ii] + A[ii] * (P[ii] - Pa) * 1e5  # Convert bar to Pa
         Isp[ii] = v[ii] / g0

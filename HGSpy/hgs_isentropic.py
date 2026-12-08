@@ -77,13 +77,16 @@ def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_o
 
 
 def hgs_isentropic_ids(
-    ids, n0, T0, P0, type, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data, options2=None
+    ids, n0, T0, P0, type, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data, options2=None,
+    *, inlet=None
 ):
     """
     Main function for hgs_isentropic working with ids instead of species
     """
     # Compute initial entropy and enthalpy
-    S, Mm1, H1 = hgs_prop_ids(ids, n0, T0, P0, ["S", "Mm", "H"], hgs_data)  # Inlet  properties
+    if inlet is None:
+        inlet = hgs_prop_ids(ids, n0, T0, P0, ["S", "Mm", "H"], hgs_data)
+    S, Mm1, H1 = inlet
     m1 = np.sum(n0) * Mm1 * 1e-3
     h1 = H1 / m1
 
