@@ -124,64 +124,37 @@ def hgs_prop_ids(ids, n, T, P, args, hgs_data):
     """
     Main function for hgs_prop working with ids instead of species
     """
-    Tm = np.dot(T, n) / np.sum(n)  # Average temperature
+    keys = [key.lower() for key in args] or ["mm","cp","cv","h","s","g","rg","gamma","a"]
+    requested = set(keys)
+    values = {}
 
-    # args: (str) - Property(need to be calculated before)
-    #       (mm)  - Molar mass()
-    #       (cp)  - Cp(10 - Burcat)
-    #       (cv)  - Cv(10 - Burcat & 2 - Cp)
-    #        (h)  - H(10 - Burcat)
-    #        (s)  - S(10 - Burcat)
-    #        (g)  - G(10 - Burcat)
-    #       (Rg)  - Rg(1 - Mm)
-    #    (gamma)  - Gamma(2 - Cp & 3 - Cv)
-    #        (a)  - Sound Velocity(1 - Mm & 2 - Cp & 3 - Cv & 7 - Rg & 8 - Gamma)
-    #     (coef)  - Burcat Coef()
-    if len(args) == 0:
-        args = ["mm", "cp", "cv", "h", "s", "g", "rg", "gamma", "a"]
+    if requested & {"mm","rg","a"}:
+        masses = [hgs_data["mm"][i] for i in ids]
+        values["mm"] = np.dot(n,masses) / np.sum(n)
+    if requested & {"rg","a"}:
+        values["rg"] = rg(values["mm"])
+    if requested & {"cp","gamma","a"}:
+        values["cp"] = np.dot(n,[hgs_data.cp(i,Ti) for i,Ti in zip(ids,T)])
+    if requested & {"cv","gamma","a"}:
+        values["cv"] = np.dot(n,[hgs_data.cv(i,Ti) for i,Ti in zip(ids,T)])
+    if requested & {"gamma","a"}:
+        values["gamma"] = gamma(values["cp"],values["cv"])
+    if "a" in requested:
+        Tm = np.dot(T,n) / np.sum(n)
+        values["a"] = sound(values["gamma"],values["rg"],Tm)
 
-    # Generate output
-    out = []
-    for a in args:
-        if a.lower() == "mm":  # Molar mass
-            mm = [hgs_data["mm"][i] for i in ids]
-            nt = np.sum(n)
-            out.append(np.dot(n, mm) / nt)
-        if a.lower() == "cp":  # Cp
-            cp = [hgs_data.cp(i, Ti) for i, Ti in zip(ids, T)]
-            out.append(np.dot(n, cp))
-        if a.lower() == "cv":  # Cv
-            cv = [hgs_data.cv(i, Ti) for i, Ti in zip(ids, T)]
-            out.append(np.dot(n, cv))
-        if a.lower() == "h":  # H
-            h = [hgs_data.h(i, Ti) for i, Ti in zip(ids, T)]
-            out.append(np.dot(n, h))
-        if a.lower() == "s":  # S
-            P_i = partial(n, P, ids, hgs_data)
-            s = [hgs_data.s(i, Ti, p) for i, p, Ti in zip(ids, P_i, T)]
-            out.append(np.dot(n, s))
-        if a.lower() == "g":  # G
-            P_i = partial(n, P, ids, hgs_data)
-            g = [hgs_data.g(i, Ti, p) for i, p, Ti in zip(ids, P_i, T)]
-            out.append(np.dot(n, g))
-        if a.lower() == "rg":  # Rg
-            mm = [hgs_data["mm"][i] for i in ids]
-            nt = np.sum(n)
-            out.append(rg(np.dot(n, mm) / nt))
-        if a.lower() == "gamma":  # Gamma
-            cp = [hgs_data.cp(i, Ti) for i, Ti in zip(ids, T)]
-            cv = [hgs_data.cv(i, Ti) for i, Ti in zip(ids, T)]
-            out.append(gamma(np.dot(n, cp), np.dot(n, cv)))
-        if a.lower() == "a":  # a (Sound velocity)
-            mm = [hgs_data["mm"][i] for i in ids]
-            nt = np.sum(n)
-            cp = [hgs_data.cp(i, Ti) for i, Ti in zip(ids, T)]
-            cv = [hgs_data.cv(i, Ti) for i, Ti in zip(ids, T)]
-            out.append(sound(gamma(np.dot(n, cp), np.dot(n, cv)), rg(np.dot(n, mm) / nt), Tm))
-        if a.lower() == "coef":  # Burcat coefficients
-            out.append([hgs_data.coef(i, Ti) for i, Ti in zip(ids, T)])
+    if "h" in requested:
+        values["h"] = np.dot(n,[hgs_data.h(i,Ti) for i,Ti in zip(ids,T)])
+    if requested & {"s","g"}:
+        pressures = partial(n,P,ids,hgs_data)
+    if "s" in requested:
+        values["s"] = np.dot(n,[hgs_data.s(i,Ti,p) for i,Ti,p in zip(ids,T,pressures)])
+    if "g" in requested:
+        values["g"] = np.dot(n,[hgs_data.g(i,Ti,p) for i,Ti,p in zip(ids,T,pressures)])
+    if "coef" in requested:
+        values["coef"] = [hgs_data.coef(i,Ti) for i,Ti in zip(ids,T)]
 
-    return out
+    return [values[key] for key in keys if key in values]
 
 
 @cr("HGS.single")
