@@ -16,7 +16,7 @@ from HGSpy.cr import cr
 from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.utils import raiseError, raiseWarning
-from HGSpy.hgs_prop import hgs_prop_ids
+from HGSpy.definitions import R
 
 
 options = {
@@ -64,8 +64,19 @@ def hgs_eq_ids(ids, n0, T, P, options, hgs_data):
     """
     Main function for hgs_eq working with ids instead of species
     """
-    # Function to minimize
-    minG = lambda x: hgs_prop_ids(ids, x, T, P, ["g"], hgs_data)[0]
+    # Entropy uses ideal gas partial pressures for every species.
+    if any(hgs_data["state"][i] != "G" for i in ids):
+        raiseError("Ups,.. Right now entropy can be calculated only for gas mixtures")
+
+    T  = np.asarray(T)
+    H  = np.array([hgs_data.h(i,Ti) for i,Ti in zip(ids,T)])
+    S0 = np.array([hgs_data.s(i,Ti,1.) for i,Ti in zip(ids,T)])
+
+    def minG(n):
+        partial = P * n / np.sum(n)
+        # Zero partial pressure skips the pressure correction in HGS.
+        logp = np.log(partial,out=np.zeros_like(partial),where=partial != 0.)
+        return np.dot(n,H - T * (S0 - R * logp))
 
     # Function minimization parameter
     bounds, linear = parameters_min(ids, n0, hgs_data)

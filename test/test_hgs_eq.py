@@ -41,6 +41,8 @@ class HGSeqTestCase(unittest.TestCase):
 
         data = HGSData().new(**copy.deepcopy(mock_data))
 
+        data["state"][2] = "G"
+
         with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
              hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], 3000, 12, options, hgs_data=data)
 
