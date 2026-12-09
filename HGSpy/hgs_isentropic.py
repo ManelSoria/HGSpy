@@ -17,8 +17,23 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import hgs_eq_ids, options as opt_eq
-from HGSpy.hgs_solver import _eqcond_ids, _thermal_options, options as opt_sec
+from HGSpy.hgs_solver import _eqcond_ids
 from HGSpy.hgs_secant import hgs_secant
+
+
+# Temperature search defaults of an isentropic expansion. epsy=None scales the entropy
+# tolerance with the largest inlet amount.
+ISENTROPIC_OPTIONS = {
+    "xmin": 300,
+    "xmax": 5000,
+    "maxiter": 50,
+    "epsx": 1,
+    "epsy": None,
+    "fchange": 25,
+    "maxrange": 1500,
+    "info": 0,
+    "dTp": 100,
+}
 
 
 def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
@@ -30,7 +45,7 @@ def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=opt_sec):
+def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
     """
     Function to look for Mach number given a pressure
     """
@@ -57,7 +72,7 @@ def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=opt_sec):
+def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
     """
     Function to look for Mach number given a pressure
     """
@@ -89,7 +104,9 @@ def hgs_isentropic_ids(
     S, Mm1, H1 = inlet
     m1 = np.sum(n0) * Mm1 * 1e-3
     h1 = H1 / m1
-    opt_sec = _thermal_options(opt_sec,S,n0)
+    # The default entropy tolerance scales with the largest inlet amount (kJ/K).
+    if opt_sec.get("epsy") is None:
+        opt_sec = {**opt_sec,"epsy":10.**(np.ceil(np.log10(np.max(n0))) - 1) * 1.e-4}
 
     if type == "P":
         P1 = V1
@@ -182,7 +199,7 @@ def hgs_isentropic(
     Tstar=3000,
     opt_eq=opt_eq,
     opt_sci={},
-    opt_sec=opt_sec,
+    opt_sec=ISENTROPIC_OPTIONS,
     hgs_data=_DEFAULT_DATA,
 ):
     '''Expand a mixture isentropically to a specified pressure or Mach number.
@@ -197,7 +214,9 @@ def hgs_isentropic(
             composition.
         typeexit (str): Outlet constraint, 'P' for pressure or 'M' for Mach number.
         V1 (float): Outlet pressure (bar) for 'P', or outlet Mach number for 'M'.
-        options1 (dict): Temperature search settings.
+        options1 (dict): Temperature search settings. Defaults: xmin=300, xmax=5000,
+            maxiter=50, epsx=1, fchange=25, maxrange=1500 and dTp=100. The default epsy
+            is 1.e-4 times the power of ten below the largest inlet amount (kJ/K).
         options2 (dict): Pressure search settings for a prescribed Mach number.
         solver (str): Temperature solver, normally 'hgs_secant'.
         Tstar (float): Initial temperature estimate (K) for a SciPy solver.
@@ -210,8 +229,8 @@ def hgs_isentropic(
     Returns:
         tuple: Temperature (K), species, amounts (mol), complementary outlet quantity
             (Mach for P, pressure in bar for M), solver status and outlet velocity (m/s).
-            Solver status: 1 for convergence, -1 for the iteration limit, -2 for an unbracketed root.
-            A failed outer pressure search returns -3 or -4.
+            Solver status: 1 for convergence, -1 for a failed temperature search and -3 for a
+            failed outer pressure search. An unbracketed root raises RuntimeError.
     '''
     typ = typeexit.upper()
     if typ not in ["P", "M"]:

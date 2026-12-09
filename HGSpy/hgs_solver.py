@@ -23,8 +23,8 @@ _secant_defaults = options = {
     "xmin": 300,
     "xmax": 4000,
     "maxiter": 200,
-    "epsx": 1e-6,
-    "epsy": None,
+    "epsx": 0.1,
+    "epsy": 1.,
     "fchange": 5,
     "info": 0,
     "dTp": 100,
@@ -108,7 +108,7 @@ def _eqcond_ids(
 
     Returns:
         tuple: Temperature (K), amounts (mol) and solver status. Solver status: 1 for
-            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+            convergence, -1 for a failed search. An unbracketed root raises RuntimeError.
     '''
     if typ not in ["H", "S"]:
         raiseError(f"Wrong type = {typ}")
@@ -166,10 +166,10 @@ def hgs_eqcond(species, n0, typ, V0, P, flow="shifting", options=None, *,
         V0 (float): Target total enthalpy (kJ) or entropy (kJ/K).
         P (float): Absolute pressure (bar).
         flow (str): Shifting equilibrium or frozen composition.
-        options (dict): Temperature solver overrides. By default epsx is 1.e-6 K and
-            epsy is 1.e-8 times the larger of the absolute H or S target and the
-            initial mole count in numerical units. An explicit epsy is an absolute
-            tolerance in kJ for H or kJ/K for S.
+        options (dict): Temperature solver overrides. By default epsx is 0.1 K and
+            epsy is 1, an absolute tolerance in kJ for H or kJ/K for S. epsy=None
+            selects 1.e-8 times the larger of the absolute H or S target and the
+            initial mole count in numerical units.
         solver (str): Temperature solver. The default is hgs_secant.
         Tstar (float): Initial temperature (K) for a SciPy solver.
         opt_eq (dict): Equilibrium minimiser settings for shifting flow.
@@ -178,7 +178,7 @@ def hgs_eqcond(species, n0, typ, V0, P, flow="shifting", options=None, *,
 
     Returns:
         tuple: Temperature (K), species, amounts (mol) and status. Status 1 means
-            convergence, -1 the iteration limit and -2 an unbracketed root.
+            convergence and -1 a failed search. An unbracketed root raises RuntimeError.
             Named mixtures expand into their component species.
     '''
     species = np.atleast_1d(species).tolist()

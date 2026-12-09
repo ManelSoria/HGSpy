@@ -83,7 +83,7 @@ def hgs_Tp(
 
     Returns:
         tuple: Temperature (K), species, amounts (mol) and solver status. Solver status: 1 for
-            convergence, -1 for the iteration limit, -2 for an unbracketed root.
+            convergence, -1 for a failed search. An unbracketed root raises RuntimeError.
     '''
     if typ not in ["H", "T"]:
         raiseError(f"Wrong type = {type}")

@@ -34,7 +34,7 @@ class MainAPITest(unittest.TestCase):
 
     def test_temperature_and_expansion(self):
         temperature = dict(xmin=250., xmax=1400., epsx=1.e-6, epsy=1.e-10, fchange=3.)
-        pressure = dict(xmin=0.8, xmax=4.5, epsx=1.e-5, epsy=1.e-7)
+        pressure = dict(xmin=0.8, xmax=4.5, epsx=1.e-9, epsy=1.e-7)
         self.assertIs(hgs.Tp, hgs_Tp)
         self.assertIs(hgs.isentropic, hgs_isentropic)
         Tp, species, amounts, flag = hgs_Tp(['N2'], [1.], 'T', 1000., 5., temperature,

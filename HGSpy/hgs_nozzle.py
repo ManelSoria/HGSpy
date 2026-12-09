@@ -18,8 +18,7 @@ from HGSpy.utils import raiseError
 from HGSpy.definitions import g0
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import options as opt_eq
-from HGSpy.hgs_solver import options as opt_sec
-from HGSpy.hgs_isentropic import hgs_isentropic_ids
+from HGSpy.hgs_isentropic import hgs_isentropic_ids, ISENTROPIC_OPTIONS
 
 
 @cr("HGS.nozzle")
@@ -36,7 +35,7 @@ def hgs_nozzle(
     Tstar=3000,
     opt_eq=opt_eq,
     opt_sci={},
-    opt_sec=opt_sec,
+    opt_sec=ISENTROPIC_OPTIONS,
     hgs_data=_DEFAULT_DATA,
 ):
     '''Evaluate an isentropic nozzle expansion at each requested outlet pressure.
