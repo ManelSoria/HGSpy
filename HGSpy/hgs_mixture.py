@@ -16,17 +16,27 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 
 
+# Absolute tolerance (%) on the total of the mixture percentages.
+PERCENT_TOL = 1.e-6
+
+
 @cr("HGS.add_mixture")
 def hgs_add_mixture(name, species, percent, *, hgs_data=_DEFAULT_DATA):
     '''Register a mixture in the supplied database.
 
     Args:
         name (str): New mixture name.
-        species (list[str]): Species names in composition order.
+        species (list[str] or list[int]): Species or mixture names, or zero-based database
+            indices, in composition order.
         percent (sequence): Mole percentages of the components, in species order.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
     '''
+    # Integer entries are database indices of species or mixtures.
+    if type(species) is list and all(isinstance(s,(int,np.integer)) for s in species):
+        ns      = len(hgs_data)
+        species = [hgs_data["name"][i] if i < ns else hgs_data["comb"][i - ns] for i in species]
+
     if hgs_data.id(name, raise_error=False) is not None:
         raiseError("Ups,.. this name is already used")
 
@@ -34,14 +44,9 @@ def hgs_add_mixture(name, species, percent, *, hgs_data=_DEFAULT_DATA):
     if None in ids:
         raiseError("Ups,.. at least one of the species is not in the hgs_data")
 
-    if not np.sum(percent) == 100:
+    # The percentages must add up to 100 within rounding.
+    if abs(np.sum(percent) - 100.) > PERCENT_TOL:
         raiseError("Ups,... The total percentage is not 100%")
-
-    if type(species) is list and all(type(species[x]) is int for x in range(len(species))):
-        spec = [""] * len(species)
-        for ii in range(len(species)):
-            spec[ii] = hgs_data["name"][ii]
-        species = spec
 
     if name is not str:
         name = name[:]

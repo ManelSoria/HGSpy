@@ -103,7 +103,7 @@ def download(download=True, info=False):
         info (bool): Print parsing details.
 
     Returns:
-        HGSData: Newly constructed database.
+        HGSData: Newly constructed database without mixtures. Add them with HGSData.add.
     '''
     # ----- Downloading database ------ #
     if download:
@@ -114,11 +114,8 @@ def download(download=True, info=False):
     if not os.path.isfile(RAWDATA):
         raiseError("Database not expected in the right directory <%s>!" % RAWDATA)
 
-    try:
-        hgs_old = HGSData.load(fname=HGSDATA)
-        hgs_new = HGSData.new(comb=hgs_old["comb"], cspec=hgs_old["cspec"], cper=hgs_old["cper"])
-    except:
-        hgs_new = HGSData.new()
+    # Start from an empty database; mixtures are added afterwards, as in MATLAB.
+    hgs_new = HGSData.new()
 
     # ----- Database processing ------ #
     # Open file read and text mode

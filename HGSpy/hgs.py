@@ -94,8 +94,9 @@ class HGSData:
         data (dict): Database fields indexed by name.
     '''
 
-    def __init__(self, data={}):
-        self._data = data
+    def __init__(self, data=None):
+        # A new dictionary for each instance keeps databases independent.
+        self._data = {} if data is None else data
 
     def __len__(self):
         return len(self._data["name"])
@@ -303,18 +304,18 @@ class HGSData:
     @classmethod
     def new(
         cls,
-        name=[],
-        nameback=[],
-        state=[],
-        lim=[],
-        ena=[],
-        nat=[],
-        lv=[],
-        hv=[],
-        mm=[],
-        comb=[],
-        cspec=[],
-        cper=[],
+        name=(),
+        nameback=(),
+        state=(),
+        lim=(),
+        ena=(),
+        nat=(),
+        lv=(),
+        hv=(),
+        mm=(),
+        comb=(),
+        cspec=(),
+        cper=(),
     ):
         '''Construct a database from its component fields.
 
@@ -333,21 +334,22 @@ class HGSData:
             cper (list): Mole percentages in each mixture.
 
         Returns:
-            HGSData: New database.
+            HGSData: New database. Each field is a new list, so appending to it leaves the
+                arguments and other databases unchanged.
         '''
         data = {
-            "name": name,
-            "nameback": nameback,
-            "state": state,
-            "lim": lim,
-            "ena": ena,
-            "nat": nat,
-            "lv": lv,
-            "hv": hv,
-            "mm": mm,
-            "comb": comb,
-            "cspec": cspec,
-            "cper": cper,
+            "name": list(name),
+            "nameback": list(nameback),
+            "state": list(state),
+            "lim": list(lim),
+            "ena": list(ena),
+            "nat": list(nat),
+            "lv": list(lv),
+            "hv": list(hv),
+            "mm": list(mm),
+            "comb": list(comb),
+            "cspec": list(cspec),
+            "cper": list(cper),
         }
         return cls(data=data)
 

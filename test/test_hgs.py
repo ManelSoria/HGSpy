@@ -17,6 +17,18 @@ class TestHGSData(unittest.TestCase):
         hgs_data = HGSData(self.sample_data)
         self.assertEqual(len(hgs_data), 3)
 
+    def test_new_databases_are_independent(self):
+        first, second = HGSData.new(), HGSData.new()
+        first.append_dict({'name': 'species1'})
+        self.assertEqual(second['name'], [])
+        self.assertEqual(HGSData.new()['name'], [])
+        # The fields are copies, so the arguments stay unchanged.
+        comb = ['mixture1']
+        third = HGSData.new(comb=comb)
+        third['comb'].append('mixture2')
+        self.assertEqual(comb, ['mixture1'])
+        self.assertIsNot(HGSData()._data, HGSData()._data)
+
     def test_len(self):
         hgs_data = HGSData(self.sample_data)
         self.assertEqual(len(hgs_data), 3)

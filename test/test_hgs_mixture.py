@@ -36,6 +36,32 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertIn("mock_mixture", test_data["comb"])
 
 
+class TestAddMixtureRealData(unittest.TestCase):
+
+    def setUp(self):
+        # A fresh copy of the packaged database keeps the default one unchanged.
+        self.db = HGSData.load()
+
+    def test_add_mixture_by_index(self):
+        n2, o2 = self.db.id(['N2', 'O2'])
+        hgs_add_mixture('air_by_index', [n2, o2], [79, 21], hgs_data=self.db)
+        self.assertEqual(self.db['cspec'][-1], ['N2', 'O2'])
+        # A mixture index expands into its components.
+        hgs_add_mixture('rp1_air', [self.db.id('RP1'), n2], [50, 50], hgs_data=self.db)
+        self.assertEqual(self.db['cspec'][-1], ['C10H22', 'C10H18', 'N2'])
+        np.testing.assert_allclose(self.db['cper'][-1], [30.625, 19.375, 50.])
+
+    def test_add_mixture_rounded_percentages(self):
+        # 70.1 + 20.1 + 9.8 is 99.99999999999999 in floating point.
+        hgs_add_mixture('rounded', ['N2', 'O2', 'Ar'], [70.1, 20.1, 9.8], hgs_data=self.db)
+        self.assertEqual(self.db['comb'][-1], 'rounded')
+
+    @patch('builtins.print')
+    def test_add_mixture_wrong_total(self, mock_print):
+        with self.assertRaises(SystemExit):
+            hgs_add_mixture('wrong', ['N2', 'O2'], [79, 20], hgs_data=self.db)
+
+
 class TestRebuildOrder(unittest.TestCase):
 
     def test_rebuild_keeps_first_appearance(self):
