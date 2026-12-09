@@ -23,12 +23,23 @@ _secant_defaults = options = {
     "xmin": 300,
     "xmax": 4000,
     "maxiter": 200,
-    "epsx": 5,
-    "epsy": 1,
-    "fchange": 500,
+    "epsx": 1e-6,
+    "epsy": None,
+    "fchange": 5,
     "info": 0,
     "dTp": 100,
 }
+
+
+# Relative tolerance for extensive H and S residuals.
+THERMO_RTOL = 1.e-8
+
+def _thermal_options(settings,target,n0):
+    settings = {**options,**settings}
+    if settings["epsy"] is None:
+        # A per-mole floor keeps zero targets usable and scales with the batch.
+        settings["epsy"] = THERMO_RTOL * max(abs(target),np.sum(n0))
+    return settings
 
 
 def hastobezeroH_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
@@ -107,16 +118,38 @@ def _eqcond_ids(
     else:
         hastobezero = hastobezeroH_frozen if typ == "H" else hastobezeroS_frozen
 
+    opt_sec = _thermal_options(opt_sec,V0,n0)
+    # Evaluate each trial against the original elemental inventory.
     if solver == "hgs_secant":
         Tp, n, flag = hgs_secant(
-            lambda Ti, ni: hastobezero(Ti, P, ni, ids, V0, opt_eq, hgs_data), n0, opt_sec
+            lambda Ti, ni: hastobezero(Ti, P, n0, ids, V0, opt_eq, hgs_data), n0, opt_sec
         )
     else:
         # Use a solver from the scipy.optimize package
-        Tp = getattr(scipy.optimize, solver)(
-            lambda Ti: hastobezero(Ti[0], P, n0, ids, V0, opt_eq, hgs_data)[0], Tstar, **opt_sci
-        )
-        n = hastobezero(Tp[0], P, n0, ids, V0, opt_eq, hgs_data)[1]
+        def residual(value):
+            return hastobezero(float(np.asarray(value).item()),P,n0,ids,V0,opt_eq,hgs_data)[0]
+
+        settings = dict(opt_sci)
+        if solver == "fsolve":
+            settings["full_output"] = True
+            settings.setdefault("xtol",opt_sec["epsx"] / max(abs(Tstar),1.))
+            root,_,status,_ = scipy.optimize.fsolve(residual,Tstar,**settings)
+            success = status == 1
+        elif solver == "newton":
+            settings.update(full_output=True,disp=False)
+            settings.setdefault("tol",opt_sec["epsx"])
+            root,result = scipy.optimize.newton(residual,Tstar,**settings)
+            success = result.converged
+        else:
+            result = getattr(scipy.optimize,solver)(residual,Tstar,**settings)
+            root = getattr(result,"x",result)
+            success = getattr(result,"success",True)
+        Tp = float(np.asarray(root).item())
+        if not success or not np.isfinite(Tp):
+            return [], [], -1
+        error,n = hastobezero(Tp,P,n0,ids,V0,opt_eq,hgs_data)
+        if not np.isfinite(error) or abs(error) > opt_sec["epsy"]:
+            return [], [], -1
         flag = 1
     return Tp, n, flag
 
@@ -133,7 +166,10 @@ def hgs_eqcond(species, n0, typ, V0, P, flow="shifting", options=None, *,
         V0 (float): Target total enthalpy (kJ) or entropy (kJ/K).
         P (float): Absolute pressure (bar).
         flow (str): Shifting equilibrium or frozen composition.
-        options (dict): Overrides for the secant bracket, tolerances and iteration settings.
+        options (dict): Temperature solver overrides. By default epsx is 1.e-6 K and
+            epsy is 1.e-8 times the larger of the absolute H or S target and the
+            initial mole count in numerical units. An explicit epsy is an absolute
+            tolerance in kJ for H or kJ/K for S.
         solver (str): Temperature solver. The default is hgs_secant.
         Tstar (float): Initial temperature (K) for a SciPy solver.
         opt_eq (dict): Equilibrium minimiser settings for shifting flow.
@@ -159,7 +195,7 @@ def hgs_eqcond(species, n0, typ, V0, P, flow="shifting", options=None, *,
         species, n0 = hgs_data.rebuild(species, n0)
         ids = hgs_data.id(species)
 
-    settings = {**_secant_defaults, "epsx": 0.1, "fchange": 5, **(options or {})}
+    settings = {**_secant_defaults, **(options or {})}
     Tp, n, flag = _eqcond_ids(ids, n0, typ, V0, P, flow or "shifting", solver,
                               Tstar, opt_eq, opt_sci or {}, settings, hgs_data)
     return Tp, species, n, flag

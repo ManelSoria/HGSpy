@@ -43,7 +43,9 @@ def _secant(fun,n0,settings):
     x2 = settings.get("xmax", 4000)
     maxiter = settings.get("maxiter", 200)
     epsx = settings.get("epsx", 5)
-    epsy = settings.get("epsy", 1)
+    epsy = settings.get("epsy")
+    if epsy is None:
+        epsy = 1.  # Generic residual units for a standalone secant call.
     fchange = settings.get("fchange", 50)
     info = settings.get("info", 0)
     dTp = settings.get("dTp", 100)
@@ -52,6 +54,12 @@ def _secant(fun,n0,settings):
     y2, n2 = fun(x2, n0)
     Tp, n = [], []
 
+    if not np.isfinite(y1) or not np.isfinite(y2):
+        return [], [], -1
+    if y1 == 0.:
+        return x1, n1, 1
+    if y2 == 0.:
+        return x2, n2, 1
     if y1 * y2 > 0:  # No sign change, sorry !
         flag = -2  # Initial sign change not found
         return Tp, n, flag
@@ -85,17 +93,13 @@ def _secant(fun,n0,settings):
             if x2p > x2:
                 x2p = x2
 
-            y1p, n1p = fun(x1p, n0)
-            y2p, n2p = fun(x2p, n0)
+            if x1 <= x1p < x2p <= x2:
+                y1p, n1p = fun(x1p, n0)
+                y2p, n2p = fun(x2p, n0)
+                if y1p * y2p < 0:
+                    x1, y1, n1 = x1p, y1p, n1p
+                    x2, y2, n2 = x2p, y2p, n2p
 
-            if y1p * y2p < 0:  # Parabola method is okay
-                n1, n2 = n1p, n2p
-                x1 = x1p
-                y1 = y1p
-                x2 = x2p
-                y2 = y2p
-
-    flag = -1  # We assume we are not solving it
     Bisec = False
     for ii in range(maxiter):
 
@@ -118,11 +122,13 @@ def _secant(fun,n0,settings):
                 f" toly={yc:.2E}\n"
             )
 
-        if abs(yc) < epsy or (abs(xc - x1) < epsx and abs(x2 - xc) < epsx):  # Stop if it is solved
-            flag = 1
-            Tp = xc
-            break
+        if abs(yc) <= epsy:  # Stop if it is solved
+            return xc, n, 1
 
+        if not np.isfinite(yc) or xc == x1 or xc == x2:
+            return [], [], -1
+        if x2 - x1 <= epsx:
+            Bisec = True
         if yc * y1 > 0:  # Change limits
             if x2 - xc < fchange or xc - x1 < fchange:
                 Bisec = True
@@ -136,4 +142,4 @@ def _secant(fun,n0,settings):
             x2 = xc
             n2 = n
 
-    return Tp, n, flag
+    return [], [], -1

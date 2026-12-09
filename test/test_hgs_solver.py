@@ -20,6 +20,22 @@ class EqcondInterfaceTest(unittest.TestCase):
                 self.assertAlmostEqual(T, 900., places=4)
                 self.assertAlmostEqual(n[0], 1.)
 
+    def test_failed_scipy_temperature(self):
+        import HGSpy as hgs
+        import numpy as np
+        for status in (1,5):
+            with patch('scipy.optimize.fsolve',return_value=(np.array([500.]),{},status,'')):
+                T,_,_,flag = hgs.eqcond(['N2'],[1.],'H',1.,2.,'frozen',solver='fsolve')
+                self.assertEqual((T,flag),([], -1))
+
+    def test_frozen_expansion_is_scale_independent(self):
+        import HGSpy as hgs
+        for amount in (1.e-6,1.,1.e6):
+            T,_,_,mach,flag,_ = hgs.isentropic(['N2'],[amount],3000.,10.,'frozen','P',8.)
+            self.assertEqual(flag,1)
+            self.assertAlmostEqual(T,2853.3877,places=3)
+            self.assertGreater(mach,0.)
+
     def test_mixture(self):
         import HGSpy as hgs
         db = hgs.HGSData.load()

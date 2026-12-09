@@ -14,7 +14,7 @@ import numpy as np
 from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.hgs_mixture import _rebuild_state
 from HGSpy.cr import cr
-from HGSpy.utils import raiseError, raiseWarning
+from HGSpy.utils import raiseError
 from HGSpy.definitions import g0
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import options as opt_eq
@@ -91,12 +91,13 @@ def hgs_nozzle(
     # Run loop
     for ii in range(len(P)):
         print("P = %f,  %i /%i" % (P[ii], ii + 1, len(P)))
-        T[ii], n[:, ii], v[ii], M[ii], flag = hgs_isentropic_ids(
+        temperature, amounts, velocity, mach, flag = hgs_isentropic_ids(
             ids, n0, T0, P0, "P", P[ii], flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data,
             inlet=inlet
         )
-        if not flag == 1:
-            raiseWarning("HGSnozzle failed to converge/1 flag=%d", flag)
+        if flag != 1:
+            raise RuntimeError(f"HGSpy.nozzle failed at {P[ii]:g} bar (status {flag})")
+        T[ii], n[:, ii], v[ii], M[ii] = temperature, amounts, velocity, mach
         Rg = hgs_prop_ids(ids, n[:, ii], [T[ii]] * len(ids), P[ii], ["Rg"], hgs_data)[0]
         rho = P[ii] * 1e5 / (Rg * 1000 * T[ii])  # kg/m^3 Convert bar to Pa g 2 kG
         A[ii] = m / (v[ii] * rho)  # m^2

@@ -17,7 +17,7 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import hgs_eq_ids, options as opt_eq
-from HGSpy.hgs_solver import _eqcond_ids, options as opt_sec
+from HGSpy.hgs_solver import _eqcond_ids, _thermal_options, options as opt_sec
 from HGSpy.hgs_secant import hgs_secant
 
 
@@ -89,6 +89,7 @@ def hgs_isentropic_ids(
     S, Mm1, H1 = inlet
     m1 = np.sum(n0) * Mm1 * 1e-3
     h1 = H1 / m1
+    opt_sec = _thermal_options(opt_sec,S,n0)
 
     if type == "P":
         P1 = V1
@@ -106,11 +107,15 @@ def hgs_isentropic_ids(
             opt_eq=opt_eq,
             hgs_data=hgs_data,
         )
+        if flag != 1:
+            return [], [], [], [], flag
         Mm2, a2, H2 = hgs_prop_ids(
             ids, n, [Tp] * len(ids), P1, ["Mm", "a", "H"], hgs_data
         )  # Outlet properties
         m2 = np.sum(n) * Mm2 * 1e-3
         h2 = H2 / m2
+        if not np.isfinite(h1 - h2) or h2 > h1:
+            return [], [], [], [], -1
         v2 = np.sqrt(2 * 1000 * (h1 - h2))  # Enthalpy must be en J / kg !
         V2 = v2 / a2
     elif type == "M":
@@ -152,6 +157,8 @@ def hgs_isentropic_ids(
             opt_eq=opt_eq,
             hgs_data=hgs_data,
         )
+        if flag != 1:
+            return [], [], [], [], flag
         a2 = hgs_prop_ids(ids, n, [Tp] * len(ids), P1, ["a"], hgs_data)[0]  # Outlet properties
         v2 = M2 * a2
         V2 = P1

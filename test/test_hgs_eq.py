@@ -20,45 +20,30 @@ class HGSeqTestCase(unittest.TestCase):
         self.assertTrue(np.array_equal(func([1, 2]), [3, 1]))
 
     def test_hgs_eq_ids(self):
-
-        class TmpClass:
-            x =  MagicMock
-            success =  True
-            fun = MagicMock
-
-        data = HGSData().new(**mock_data)
-
-        with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            x, fun = hgs_eq_ids([0, 1], [1, 2], [300] * 2, 12, options, hgs_data=data)
-
+        from HGSpy.hgs import _DEFAULT_DATA as db
+        ids = db.id(['CO2','CO','O2'])
+        amounts,gibbs = hgs_eq_ids(ids,[1.,0.,0.],[2500.]*3,1.,options,db)
+        self.assertAlmostEqual(amounts[1],0.12988808768,places=8)
+        self.assertTrue(np.isfinite(gibbs))
 
     def test_hgs_eq(self):
+        species = ['CO2','CO','O2']
+        for scale,T in zip((1.e-9,1.,1.e6),(2500.,[2500.],[2500.]*3)):
+            _,amounts,_ = hgs_eq(species,[scale,0.,0.],T,1.)
+            self.assertAlmostEqual(amounts[1]/scale,0.12988808768,places=8)
 
-        class TmpClass:
-            x =  MagicMock
-            success =  True
-            fun = MagicMock
-
-        data = HGSData().new(**copy.deepcopy(mock_data))
-
-        data["state"][2] = "G"
-
-        with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-             hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], 3000, 12, options, hgs_data=data)
-
-        with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000], 12, options, hgs_data=data)
-
-        with patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
-            hgs_eq(['species1', 'species2', 'species3'], [1, 2, 3], [3000]*3, 12, options, hgs_data=data)
+    def test_iteration_limit(self):
+        settings = {**options,'options':{'maxiter':1}}
+        with self.assertRaises(RuntimeError):
+            hgs_eq(['CO2','CO','O2'],[1.,0.,0.],2500.,1.,settings)
 
     @patch('builtins.print')
     def test_hgs_eq_fail(self, mock_print):
 
         class TmpClass:
-            x =  MagicMock
+            x = np.array([1.])
             success =  True
-            fun = MagicMock
+            fun = 0.
 
         data = HGSData().new(**copy.deepcopy(mock_data))
 

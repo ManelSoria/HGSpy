@@ -12,19 +12,20 @@ ESEIAAT UPC
 from functools import lru_cache
 
 import numpy as np
-from scipy.optimize import minimize, Bounds
+from scipy.optimize import minimize, Bounds, least_squares
+from scipy.special import logsumexp
 
 from HGSpy.cr import cr
 from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.hgs_mixture import _rebuild_state
-from HGSpy.utils import raiseError, raiseWarning
+from HGSpy.utils import raiseError
 from HGSpy.definitions import R
 
 
 options = {
     "method": "SLSQP",
-    "tol": 1e-9,
-    "options": {"disp": False},
+    "tol": 1e-10,
+    "options": {"disp": False, "maxiter": 300},
 }
 
 
@@ -68,6 +69,47 @@ def parameters_min(ids, n0, hgs_data):
     return bounds, linear
 
 
+def _refine_gas_equilibrium(A,b,estimate,g0,pressure,tol):
+    """Refine the ideal gas stationarity and element balances in logarithmic variables."""
+    # An element with zero inventory excludes every species carrying that element.
+    present = b > 0.
+    allowed = ~np.any(A[~present] > 0.,axis=0)
+    atoms = A[present][:,allowed]
+    inventory = b[present]
+    log_atoms = np.full(atoms.shape,-np.inf)
+    np.log(atoms,out=log_atoms,where=atoms > 0.)
+    offset = g0[allowed] + np.log(pressure)
+
+    # Fit element potentials to the abundant species from the Gibbs minimizer.
+    x = estimate[allowed]
+    total = np.sum(x)
+    active = x > total * 1.e-10
+    weights = np.sqrt(x[active]/total)
+    potentials = np.linalg.lstsq(weights[:,None]*atoms[:,active].T,
+                                 weights*(offset[active] + np.log(x[active]/total)),rcond=None)[0]
+
+    def residual(z):
+        log_y = atoms.T @ z[:-1] - offset
+        return np.r_[logsumexp(log_y),z[-1] + logsumexp(log_atoms + log_y,axis=1) - np.log(inventory)]
+
+    def jacobian(z):
+        log_y = atoms.T @ z[:-1] - offset
+        weights = log_atoms + log_y
+        jac = np.ones((len(z),len(z)))
+        jac[0,:-1] = atoms @ np.exp(log_y - logsumexp(log_y))
+        jac[0,-1] = 0.
+        jac[1:,:-1] = np.exp(weights - logsumexp(weights,axis=1)[:,None]) @ atoms.T
+        return jac
+
+    result = least_squares(residual,np.r_[potentials,np.log(total)],jac=jacobian,
+                           ftol=None,xtol=1.e-14,gtol=1.e-14)
+    if np.max(np.abs(result.fun)) > max(tol,1.e-12):
+        raise RuntimeError("HGSpy.eq could not satisfy the elemental balances at equilibrium")
+    amounts = np.zeros_like(estimate)
+    amounts[allowed] = np.exp(result.x[-1] + atoms.T @ result.x[:-1] - offset)
+    return amounts
+
+
 def hgs_eq_ids(ids, n0, T, P, options, hgs_data):
     """
     Main function for hgs_eq working with ids instead of species
@@ -80,28 +122,52 @@ def hgs_eq_ids(ids, n0, T, P, options, hgs_data):
     H  = np.array([hgs_data.h(i,Ti) for i,Ti in zip(ids,T)])
     S0 = np.array([hgs_data.s(i,Ti,1.) for i,Ti in zip(ids,T)])
 
+    # Scale both extensive quantities so solver tolerances are independent of batch size.
+    amount = np.sum(n0)
+    if amount <= 0. or not np.isfinite(amount):
+        raise ValueError("Equilibrium requires a positive finite total amount")
+    initial = np.asarray(n0) / amount
+    energy = R * np.max(T)
+
     def minG(n):
         partial = P * n / np.sum(n)
         # Zero partial pressure skips the pressure correction in HGS.
         logp = np.log(partial,out=np.zeros_like(partial),where=partial != 0.)
-        return np.dot(n,H - T * (S0 - R * logp))
+        return np.dot(n,H - T * (S0 - R * logp)) / energy
+
+    def gradient(n):
+        total = np.sum(n)
+        partial = P * n / total
+        # The derivative at a vanishing amount is approached from the gas phase.
+        if P == 0.:
+            return (H - T*S0) / energy
+        logp = np.log(np.maximum(partial,np.finfo(float).eps))
+        return (H - T*S0 + R*(T*(logp + 1.) - np.dot(n,T)/total)) / energy
 
     # Function minimization parameter
-    bounds, linear = parameters_min(ids, n0, hgs_data)
+    bounds, linear = parameters_min(ids, initial, hgs_data)
     res = minimize(
         minG,
-        n0,
+        initial,
         method=options["method"],
         tol=options["tol"],
+        jac=gradient,
         constraints=linear,
         options=options["options"],
         bounds=bounds,
     )
 
-    if not res.success:
-        raiseWarning("Ups,... minimize has failed in hgs_eq.")
+    A = linear["jac"](initial)
+    refine = options["method"].upper() == "SLSQP" and np.all(T == T[0]) and np.all(A >= 0.) and P > 0.
+    # A stalled SLSQP line search can still seed the independent gas equilibrium equations.
+    stalled = not res.success and refine and res.status == 8
+    if (not res.success and not stalled) or not np.isfinite(res.fun) or not np.all(np.isfinite(res.x)):
+        raise RuntimeError(f"HGSpy.eq failed at {P:g} bar: {res.message}")
 
-    return res.x, res.fun
+    if refine:
+        solution = _refine_gas_equilibrium(A,A @ initial,res.x,(H - T*S0)/energy,P,options["tol"])
+        return amount * solution, amount * energy * minG(solution)
+    return amount * res.x, amount * energy * res.fun
 
 
 @cr("HGS.eq")
@@ -115,7 +181,9 @@ def hgs_eq(species, n0, T, P, options=options, *, hgs_data=_DEFAULT_DATA):
         T (float): Temperature (K).
         P (float): Absolute pressure (bar).
         options (dict): Minimiser settings: method, tol and options. The default method is
-            SLSQP.
+            SLSQP. Isothermal neutral gas solves refine the element potentials and verify
+            the balances. The default SLSQP tolerance is 1.e-10 on the objective scaled by the initial
+            amount and R times the maximum species temperature. Failed solves raise RuntimeError.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
 
