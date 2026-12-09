@@ -34,6 +34,9 @@ _secant_defaults = options = {
 # Relative tolerance for extensive H and S residuals.
 THERMO_RTOL = 1.e-8
 
+# Composition models, compared in lower case.
+FLOWS = ["shifting","frozen"]
+
 def _thermal_options(settings,target,n0):
     settings = {**options,**settings}
     if settings["epsy"] is None:
@@ -112,6 +115,9 @@ def _eqcond_ids(
     '''
     if typ not in ["H", "S"]:
         raiseError(f"Wrong type = {typ}")
+    # A misspelled composition model must not fall back to either one.
+    if flow.lower() not in FLOWS:
+        raiseError(f"Flow <{flow}> not understood: use shifting or frozen")
 
     if flow.lower() == "shifting":
         hastobezero = hastobezeroH_shifting if typ == "H" else hastobezeroS_shifting

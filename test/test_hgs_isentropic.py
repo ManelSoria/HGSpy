@@ -43,7 +43,7 @@ class HGSisentropicTestCase(unittest.TestCase):
     def test_hastobeM_shifting_flag(self, mock_print, mock_hgs_eq, mock_hgs_prop, mock_secant):
         mock_hgs_eq.side_effect = [[[1, 2], 2]]
         mock_secant.side_effect = [[[1, 1], [1, 1], 2]]
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RuntimeError):
             hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                               HGSData().new(copy.deepcopy(self.data)))
 
@@ -60,7 +60,7 @@ class HGSisentropicTestCase(unittest.TestCase):
     @patch('builtins.print')
     def test_hastobeM_frozen_flag(self,  mock_print, mock_hgs_prop, mock_secant):
         mock_secant.side_effect = [[[1, 1], [1, 1], 2]]
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RuntimeError):
             hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                             HGSData().new(copy.deepcopy(self.data)))
 
@@ -137,6 +137,19 @@ class HGSisentropicTestCase(unittest.TestCase):
         # Test with mocked dependencies
         hgs_isentropic(['mixture1'], [1], [1000], 1, 'shifting', 'M', 100, hgs_data=mock_hgsdata)
 
+
+
+class IsentropicFlowCheckTest(unittest.TestCase):
+
+    @patch('HGSpy.hgs_isentropic.hgs_secant')
+    @patch('builtins.print')
+    def test_misspelled_flow(self, mock_print, mock_secant):
+        import HGSpy as hgs
+        # The check comes before any search, in both outlet modes.
+        for typeexit in ('P', 'M'):
+            with self.assertRaises(SystemExit):
+                hgs.isentropic(['N2'], [1.], 1000., 5., 'shiftng', typeexit, 1.)
+        mock_secant.assert_not_called()
 
 
 if __name__ == '__main__':

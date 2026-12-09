@@ -17,7 +17,7 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError, raiseWarning
 from HGSpy.hgs_prop import hgs_prop_ids
 from HGSpy.hgs_eq import hgs_eq_ids, options as opt_eq
-from HGSpy.hgs_solver import _eqcond_ids
+from HGSpy.hgs_solver import _eqcond_ids, FLOWS
 from HGSpy.hgs_secant import hgs_secant
 
 
@@ -55,8 +55,9 @@ def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature
         temperature_options,
         ilevel=1,
     )
+    # A failed temperature search raises an error the caller can catch.
     if flag != 1:
-        raiseError("uhhh error in hastobeM HGSsecant failed flag=%d" % flag)
+        raise RuntimeError(f"HGS.isentropic temperature search failed at <{Pstar:g} bar> (status {flag})")
     a, H2 = hgs_prop_ids(ids, n, [Tstar] * len(n), Pstar, ["a", "H"], hgs_data)
     v2 = np.sqrt(2 * 1000 * (h1 - H2 / m))
     M1 = v2 / a
@@ -82,8 +83,9 @@ def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_o
         temperature_options,
         ilevel=1,
     )
+    # A failed temperature search raises an error the caller can catch.
     if flag != 1:
-        raiseError("uhhh error in hastobeM HGSsecant failed flag=%d" % flag)
+        raise RuntimeError(f"HGS.isentropic temperature search failed at <{Pstar:g} bar> (status {flag})")
     a, H2 = hgs_prop_ids(ids, n, [Tstar] * len(n), Pstar, ["a", "H"], hgs_data)
     v2 = np.sqrt(2 * 1000 * (h1 - H2 / m))
     M1 = v2 / a
@@ -98,6 +100,10 @@ def hgs_isentropic_ids(
     """
     Main function for hgs_isentropic working with ids instead of species
     """
+    # A misspelled composition model must not fall back to either one.
+    if flow.lower() not in FLOWS:
+        raiseError(f"Flow <{flow}> not understood: use shifting or frozen")
+
     # Compute initial entropy and enthalpy
     if inlet is None:
         inlet = hgs_prop_ids(ids, n0, T0, P0, ["S", "Mm", "H"], hgs_data)

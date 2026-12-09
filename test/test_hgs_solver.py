@@ -49,6 +49,24 @@ class EqcondInterfaceTest(unittest.TestCase):
             self.assertAlmostEqual(T, 900., places=4)
 
 
+class FlowCheckTest(unittest.TestCase):
+
+    @patch('builtins.print')
+    def test_misspelled_flow(self, mock_print):
+        import HGSpy as hgs
+        for flow in ('shiftng', 'froze'):
+            with self.assertRaises(SystemExit):
+                hgs.eqcond(['N2'], [1.], 'H', 0., 1., flow)
+            self.assertIn(f'<{flow}>', mock_print.call_args[0][0])
+
+    def test_flow_ignores_case(self):
+        import HGSpy as hgs
+        H = hgs.prop('N2', 1., 1000., 1., 'H')
+        T, _, _, flag = hgs.eqcond(['N2'], [1.], 'H', H, 1., 'Frozen', {'epsx': 1.e-9, 'epsy': 1.e-9})
+        self.assertEqual(flag, 1)
+        self.assertAlmostEqual(T, 1000., places=6)
+
+
 class HGSSolveTestCase(unittest.TestCase):
 
     def setUp(self):
