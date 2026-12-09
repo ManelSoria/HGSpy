@@ -6,7 +6,7 @@
 #
 # Arnau Miro, Elena Terzic
 from contextlib import contextmanager
-import os
+import copy, os
 
 import numpy as np, time as time_module, functools
 
@@ -14,6 +14,9 @@ from .utils import raiseError
 
 
 CHANNEL_DICT = {}
+
+# Timing is skipped when the UNITTEST environment variable is set before the import.
+CR_DISABLED = os.getenv("UNITTEST","False").lower() in ("true","1","t")
 
 
 class channel:
@@ -169,9 +172,10 @@ def _findch_create(ch_name):
 def _gettime():
     """
     Returns the number of second since an arbitrary instant but fixed.
-    Returned value will always be > 0.
+    Returned value will always be > 0. The clock is monotonic, so changes to
+    the system time do not affect the measured intervals.
     """
-    return time_module.time()
+    return time_module.perf_counter()
 
 
 def _info_serial():
@@ -192,13 +196,13 @@ def _report_serial(fname):
 
     ind = np.argsort(tsum_array)  # sorted indices
 
-    file = open(fname, "w")
-    # Header
-    file.write("# name, n, tmin, tmax, tavg, tsum\n")
+    with open(fname, "w") as file:
+        # Header
+        file.write("# name, n, tmin, tmax, tavg, tsum\n")
 
-    for ii in ind[::-1]:
-        r = CHANNEL_DICT[name_array[ii]].report
-        file.write("%-25s, %4d, %e, %e, %e, %e\n" % (name_array[ii], r[0], r[1], r[2], r[3], r[4]))
+        for ii in ind[::-1]:
+            r = CHANNEL_DICT[name_array[ii]].report
+            file.write("%-25s, %4d, %e, %e, %e, %e\n" % (name_array[ii], r[0], r[1], r[2], r[3], r[4]))
 
 
 def cr_reset():
@@ -288,7 +292,7 @@ def cr(ch_name, suff=0):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            if os.getenv("UNITTEST","False").lower() in ("true","1","t"):
+            if CR_DISABLED:
                 return func(*args,**kwargs)
             with cr_block(ch_name,suff):
                 return func(*args,**kwargs)
