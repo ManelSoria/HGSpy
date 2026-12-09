@@ -89,6 +89,9 @@ def hgs_subt_mixture(name, *, hgs_data=_DEFAULT_DATA):
 def hgs_rebuild(species, n, *, hgs_data=_DEFAULT_DATA):
     '''Expand named mixtures and sum the amounts of repeated species.
 
+    Each mixture is expanded where it appears, and a repeated species is merged into its
+    first appearance, so ['RP1','air7921','O2'] gives ['C10H22','C10H18','N2','O2'].
+
     Args:
         species (list[str]): Species names in composition order.
         n (sequence): Amount of each species (mol).
@@ -96,7 +99,7 @@ def hgs_rebuild(species, n, *, hgs_data=_DEFAULT_DATA):
             mixtures.
 
     Returns:
-        tuple: Expanded species and corresponding amounts (mol).
+        tuple: Expanded species and corresponding amounts (mol), in order of first appearance.
     '''
     if type(species) is str:
         species = [species]
@@ -111,36 +114,18 @@ def hgs_rebuild(species, n, *, hgs_data=_DEFAULT_DATA):
                 nspec[ii] = hgs_data["comb"][species[ii] - len(hgs_data)]
         species = nspec
 
-    # Find the species of the mixture
-    newspecies = []
-    newn = []
-    idstopop = []
-    for i, s in enumerate(species):
-        ids = hgs_data.id(s)
-        if ids >= len(hgs_data):
-            ids -= len(hgs_data)
-            idstopop.append(i)
-            newspecies += [spec for spec in hgs_data["cspec"][ids]]
-            newn += [n[i] * nsp / 100 for nsp in hgs_data["cper"][ids]]
+    # Expand each mixture in place; the dictionary keeps the order of first appearance.
+    amounts = {}
+    for name, amount in zip(species, n):
+        index = hgs_data.id(name)
+        if index >= len(hgs_data):
+            index -= len(hgs_data)
+            for component, percent in zip(hgs_data["cspec"][index], hgs_data["cper"][index]):
+                amounts[component] = amounts.get(component, 0.) + amount * percent / 100
+        else:
+            amounts[name] = amounts.get(name, 0.) + amount
 
-    # Substitute mixtures by their species
-    species = [s for i, s in enumerate(species) if i not in idstopop]
-    n = [nn for i, nn in enumerate(n) if i not in idstopop]
-    species += newspecies
-    n += newn
-
-    # Get the unique species
-    Elem = np.unique(species)
-    if not len(Elem) == len(species):
-        nun = [0] * len(Elem)
-        for ii, s in enumerate(species):
-            for jj, e in enumerate(Elem):
-                if e == s:
-                    nun[jj] += n[ii]
-        n = nun
-        species = Elem.tolist()
-
-    return species, n
+    return list(amounts), list(amounts.values())
 
 
 def _rebuild_state(species, n, T, hgs_data):

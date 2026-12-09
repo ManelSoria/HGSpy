@@ -48,7 +48,7 @@ plt.xlabel('P [bar]')
 plt.ylabel('T [K]')
 
 plt.figure()
-plt.plot(P,n[2,:]/np.sum(n[2,:]),linewidth=2)
+plt.plot(P,n[2,:]/np.sum(n,axis=0),linewidth=2)
 ax = plt.gca()
 ax.invert_xaxis()
 plt.title('H2O fraction versus P')
