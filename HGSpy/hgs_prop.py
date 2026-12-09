@@ -18,6 +18,10 @@ from HGSpy.utils import raiseError
 from HGSpy.definitions import R
 
 
+# Recognized property keys, compared in lower case.
+PROPERTIES = ["mm","cp","cv","h","s","g","rg","gamma","a","coef"]
+
+
 ## ---------- Properties ---------- #
 def rg(mm):
     """
@@ -125,6 +129,10 @@ def hgs_prop_ids(ids, n, T, P, args, hgs_data):
     Main function for hgs_prop working with ids instead of species
     """
     keys = [key.lower() for key in args] or ["mm","cp","cv","h","s","g","rg","gamma","a"]
+    # Every key must be known so that the outputs follow the request order.
+    for key,name in zip(keys,args):
+        if key not in PROPERTIES:
+            raiseError(f"Property <{name}> not understood")
     requested = set(keys)
     values = {}
 
@@ -152,32 +160,31 @@ def hgs_prop_ids(ids, n, T, P, args, hgs_data):
     if "g" in requested:
         values["g"] = np.dot(n,[hgs_data.g(i,Ti,p) for i,Ti,p in zip(ids,T,pressures)])
     if "coef" in requested:
-        values["coef"] = [hgs_data.coef(i,Ti) for i,Ti in zip(ids,T)]
+        values["coef"] = [hgs_data.coefs(i,Ti) for i,Ti in zip(ids,T)]
 
-    return [values[key] for key in keys if key in values]
+    return [values[key] for key in keys]
 
 
 @cr("HGS.single")
 def hgs_single(species, prop, T, P, *, hgs_data=_DEFAULT_DATA):
     '''Evaluate one thermodynamic property on a one-mole basis.
 
-    For polynomial coefficients use HGSData.coefs. The legacy coef key calls
-    a missing database method.
-
     Args:
         species (str): Species name.
-        prop (str): Property key: mm, cp, cv, h, s, g, rg, gamma or a (case-insensitive).
+        prop (str): Property key: mm, cp, cv, h, s, g, rg, gamma, a or coef (case-insensitive).
         T (float): Temperature (K).
         P (float): Absolute pressure (bar).
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
 
     Returns:
-        float: Molar mass (g/mol), Cp, Cv or S (kJ/(mol K)), H or G (kJ/mol), Rg (kJ/(kg K)),
-            gamma or sound speed (m/s), according to prop.
+        float or list: Molar mass (g/mol), Cp, Cv or S (kJ/(mol K)), H or G (kJ/mol), Rg
+            (kJ/(kg K)), gamma or sound speed (m/s), according to prop. coef gives a list with
+            the NASA polynomial coefficients of each component for the interval containing T.
     '''
-    if not prop.lower() in ["mm", "cp", "cv", "h", "s", "g", "rg", "gamma", "a", "coef"]:
-        raiseError(f"Property {prop} not understood!")
+    # The key must be a known property.
+    if not prop.lower() in PROPERTIES:
+        raiseError(f"Property <{prop}> not understood")
     if type(T) in (float, int, np.float64, np.float32):
         T = [T]
 
@@ -196,17 +203,18 @@ def hgs_single(species, prop, T, P, *, hgs_data=_DEFAULT_DATA):
 def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
     '''Evaluate thermodynamic properties for the specified amounts.
 
-    Entropy and Gibbs energy use gas partial pressures. For coefficients
-    use HGSData.coefs. The legacy coef key calls a missing database method.
+    Entropy and Gibbs energy use gas partial pressures. An unknown property key raises an
+    error.
 
     Args:
         species (list[str]): Species names in composition order.
         n (sequence): Amount of each species (mol).
         T (float or sequence): Temperature (K), shared or per species.
         P (float): Absolute pressure (bar).
-        args (str): Property keys in return order. With no keys, return Mm (g/mol), Cp and Cv
-            (kJ/K), H (kJ), S (kJ/K), G (kJ), Rg (kJ/(kg K)), gamma (dimensionless) and a (m/s)
-            in this order.
+        args (str): Property keys in return order (case-insensitive). coef gives a list with
+            the NASA polynomial coefficients of each species for the interval containing its
+            temperature. With no keys, return Mm (g/mol), Cp and Cv (kJ/K), H (kJ), S (kJ/K),
+            G (kJ), Rg (kJ/(kg K)), gamma (dimensionless) and a (m/s) in this order.
         hgs_data (HGSData): Thermodynamic database. Pass the same instance to share custom
             mixtures.
 
@@ -222,7 +230,8 @@ def hgs_prop(species, n, T, P, *args, hgs_data=_DEFAULT_DATA):
     if len(T) == 1:
         T = [T[0]] * len(species)
 
-    if len(n) is not len(species):
+    # Each species needs one amount.
+    if len(n) != len(species):
         raiseError(
             "Ups..., Species (%d) and mols (%d) lengths are not the same!" % (len(species), len(n))
         )

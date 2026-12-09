@@ -1,6 +1,9 @@
 import unittest
 import copy
 from unittest.mock import patch
+
+import numpy as np
+
 from test.mock_database import mock_data
 from HGSpy.hgs_prop import rg, gamma, sound, partial, hgs_prop_ids, hgs_single, hgs_prop
 from parameterized import parameterized
@@ -42,7 +45,7 @@ class TestAddMixtureData(unittest.TestCase):
         with self.assertRaises(SystemExit):
             partial([1, 3], 1.2, [0, 2], self.mock_database)
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -75,7 +78,7 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_g.call_count, 2)
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -102,7 +105,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -130,7 +133,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -158,7 +161,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -186,7 +189,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -215,7 +218,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -244,7 +247,7 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_g.call_count, 2)
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -271,7 +274,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -301,7 +304,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -331,7 +334,7 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coef')
+    @patch('HGSpy.hgs.HGSData.coefs')
     @patch('HGSpy.hgs.HGSData.g')
     @patch('HGSpy.hgs_prop.partial')
     @patch('HGSpy.hgs.HGSData.s')
@@ -503,6 +506,31 @@ class TestAddMixtureData(unittest.TestCase):
             _ = hgs_prop(['species1', 'species2'], [1], 300, 12, 'mm',
                          hgs_data=mock_hgsdata)
         mock_hgs_prop_ids.assert_not_called()
+
+
+class TestPropertyRequests(unittest.TestCase):
+
+    def test_coef_key(self):
+        from HGSpy.hgs import _DEFAULT_DATA
+        n2, o2 = _DEFAULT_DATA.id(['N2', 'O2'])
+        coefs = hgs_single('N2', 'coef', 300., 1.)
+        self.assertEqual(len(coefs), 1)
+        np.testing.assert_array_equal(coefs[0], _DEFAULT_DATA.coefs(n2, 300.))
+        coefs = hgs_prop(['N2', 'O2'], [1., 1.], 1500., 1., 'coef')
+        np.testing.assert_array_equal(coefs[0], _DEFAULT_DATA.coefs(n2, 1500.))
+        np.testing.assert_array_equal(coefs[1], _DEFAULT_DATA.coefs(o2, 1500.))
+
+    @patch('builtins.print')
+    def test_unknown_key(self, mock_print):
+        with self.assertRaises(SystemExit):
+            hgs_prop('N2', 1., 300., 1., 'Cp', 'foo', 'H')
+        self.assertIn('<foo>', mock_print.call_args[0][0])
+
+    def test_equal_lengths_above_256(self):
+        from HGSpy.hgs import _DEFAULT_DATA
+        # Small integers are cached objects, so an identity check passes only up to 256.
+        mm = hgs_prop(['N2'] * 300, [1.] * 300, 300., 1., 'Mm')
+        self.assertAlmostEqual(mm, _DEFAULT_DATA['mm'][_DEFAULT_DATA.id('N2')])
 
 
 if __name__ == '__main__':

@@ -66,6 +66,7 @@ class HGSTpTestCase(unittest.TestCase):
         with self.assertRaises(SystemExit):
             # Test with mocked dependencies
             hgs_Tp(['mixture1'], [1], 'L', 1000, 1, hgs_data=mock_hgsdata)
+        self.assertIn('Wrong type = L', mock_print.call_args[0][0])
 
 
 if __name__ == '__main__':

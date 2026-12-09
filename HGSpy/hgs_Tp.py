@@ -86,7 +86,7 @@ def hgs_Tp(
             convergence, -1 for a failed search. An unbracketed root raises RuntimeError.
     '''
     if typ not in ["H", "T"]:
-        raiseError(f"Wrong type = {type}")
+        raiseError(f"Wrong type = {typ}")
     if type(V0) in (float, int, np.float64, np.float32):
         V0 = [V0] * len(species)
     if len(V0) == 1:
