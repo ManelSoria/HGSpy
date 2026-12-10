@@ -69,5 +69,14 @@ class HGSIdTestCase(unittest.TestCase):
         tmp = find_hgs_id('mixture4', data, True, [], False)
         self.assertIsNone(tmp)
 
+class HGSIdRealDataTestCase(unittest.TestCase):
+
+    def test_species_and_mixtures(self):
+        from HGSpy.hgs import _DEFAULT_DATA as db
+        self.assertEqual(hgs_id(['H2O', 'N2'], hgs_data=db), [db['name'].index('H2O'), db['name'].index('N2')])
+        self.assertEqual(hgs_id('RP1', hgs_data=db), len(db) + db['comb'].index('RP1'))
+        self.assertIsNone(hgs_id('not a species', raise_error=False, hgs_data=db))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -44,17 +44,18 @@ def find_hgs_id(name, hgs_data, combination, ns, raise_error):
      * By Caleb Fuster, Manel Soria and Arnau Miró
      * ESEIAAT UPC
     """
-    search = np.array([name == s for s in hgs_data["name"]])
-    search1 = np.array([name == s for s in hgs_data["comb"]] if combination else [0])
+    index = hgs_data._name_index(name)
+    # A species name returns its index, for example 2246 for H2O.
+    if index is not None:
+        return index
+    # A mixture name returns the number of species plus its position, for example 2966 for the first.
+    if combination and name in hgs_data["comb"]:
+        return len(hgs_data["mm"]) + hgs_data["comb"].index(name)
 
-    if np.any(search) == 0 and np.any(search1) == 0:
-        if raise_error:
-            raiseError(f"hgs_id: {name} not found in the data base")
-        else:
-            return None
-
-    ns = len(hgs_data["mm"])
-    return np.where(search)[0][0] if np.any(search) else ns + np.where(search1)[0][0]
+    # An unknown name raises an error or returns None.
+    if raise_error:
+        raiseError(f"hgs_id: {name} not found in the data base")
+    return None
 
 
 def hgs_elements(name, *, hgs_data=_DEFAULT_DATA):

@@ -18,6 +18,18 @@ class TestHGSData(unittest.TestCase):
         hgs_data = HGSData(self.sample_data)
         self.assertEqual(len(hgs_data), 3)
 
+    def test_name_index(self):
+        db = HGSData.new(**copy.deepcopy(mock_data))
+        db.append_dict({'name': 'species1'})
+        # A repeated name keeps its first index, and an unknown name gives None.
+        self.assertEqual(db._name_index('species1'), 0)
+        self.assertIsNone(db._name_index('species4'))
+        # Appending or replacing a field rebuilds the table.
+        db.append_dict({'name': 'species4'})
+        self.assertEqual(db._name_index('species4'), 4)
+        db['name'] = ['species4', 'species1']
+        self.assertEqual(db._name_index('species4'), 0)
+
     def test_new_databases_are_independent(self):
         first, second = HGSData.new(), HGSData.new()
         first.append_dict({'name': 'species1'})

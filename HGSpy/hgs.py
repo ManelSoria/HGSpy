@@ -26,7 +26,7 @@ def cp(a, T:float) -> float:
     Returns:
         float: Molar heat capacity at constant pressure (kJ/(mol K)).
     '''
-    return R * (a[0] + np.sum([a[i] * T**i for i in range(1, 5)]))
+    return R * (a[0] + T * (a[1] + T * (a[2] + T * (a[3] + T * a[4]))))
 
 
 def cv(Cp:float) -> float:
@@ -51,7 +51,7 @@ def h(a, T:float) -> float:
     Returns:
         float: Molar enthalpy (kJ/mol).
     '''
-    return R * (a[5] + np.sum([a[i - 1] * T**i / i for i in range(1, 6)]))
+    return R * (a[5] + T * (a[0] + T * (a[1] / 2 + T * (a[2] / 3 + T * (a[3] / 4 + T * a[4] / 5)))))
 
 
 def s(a, T:float, P:float, state:str, *, Pref:float=1.0) -> float:
@@ -67,7 +67,7 @@ def s(a, T:float, P:float, state:str, *, Pref:float=1.0) -> float:
     Returns:
         float: Molar entropy (kJ/(mol K)).
     '''
-    S = R * (a[6] + a[0] * np.log(T) + np.sum([a[i] * T**i / i for i in range(1, 5)]))
+    S = R * (a[6] + a[0] * np.log(T) + T * (a[1] + T * (a[2] / 2 + T * (a[3] / 3 + T * a[4] / 4))))
     if state == 'G' and P != 0:
         S -= R * np.log(P / Pref)
     return S
@@ -96,7 +96,8 @@ class HGSData:
 
     def __init__(self, data=None):
         # A new dictionary for each instance keeps databases independent.
-        self._data = {} if data is None else data
+        self._data  = {} if data is None else data
+        self._index = None  # Species name to index, built on the first lookup.
 
     def __len__(self):
         return len(self._data["name"])
@@ -116,8 +117,28 @@ class HGSData:
         Set the value of a variable given its key
         """
         self._data[key] = value
+        self._index     = None
 
     # -- IDs --
+    def _name_index(self, name):
+        '''Find the index of a species name with a lookup table instead of a scan.
+
+        The table is built on the first lookup and again after __setitem__ or append_dict.
+        Renaming an entry in place after a lookup is not seen.
+
+        Args:
+            name (str): Species name.
+
+        Returns:
+            int or None: Zero-based index of the first species with that name, or None.
+        '''
+        if self._index is None:
+            self._index = {}
+            # A repeated name keeps its first index.
+            for index, species in enumerate(self._data["name"]):
+                self._index.setdefault(species, index)
+        return self._index.get(name)
+
     def id(self, species, raise_error=True):
         '''Look up species and mixture indices.
 
@@ -275,6 +296,7 @@ class HGSData:
         '''
         for key in d.keys():
             self._data[key].append(d[key])
+        self._index = None
 
     def save(self, fname=HGSDATA):
         '''Write the database to a pickle file.
