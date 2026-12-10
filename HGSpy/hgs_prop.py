@@ -23,96 +23,56 @@ PROPERTIES = ["mm","cp","cv","h","s","g","rg","gamma","a","coef"]
 
 ## ---------- Properties ---------- #
 def rg(mm):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Specific gas constant of a mixture.
 
-    Rg = prop_rg(mm)
+    Args:
+        mm (float): Molar mass (g/mol).
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    prop_rg calculates the specific R from a mixture
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    mm --> [g/mol] Molar mass
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    Rg --> [kJ/(kg*K)] Specific R
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        float: Specific gas constant (kJ/(kg K)).
+    '''
     return R / mm * 1000.0
 
 
 def gamma(cp, cv):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Ratio of specific heats.
 
-    gamma = prop_gamma(cp, cv)
+    Args:
+        cp (float): Heat capacity at constant pressure (kJ/K).
+        cv (float): Heat capacity at constant volume (kJ/K).
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    prop_gamma calculates adiabatic expansion coefficient from cp and cv
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    cp --> [kJ/K] Constant pressure coefficient
-    cv --> [kJ/K] Constant volume coefficient
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    gamma --> adiabatic expansion coefficient
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        float: Ratio of specific heats.
+    '''
     return cp / cv
 
 
 def sound(gamma, rg, T):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Speed of sound of an ideal gas.
 
-    a = prop_a(gamma, rg, T)
+    Args:
+        gamma (float): Ratio of specific heats.
+        rg (float): Specific gas constant (kJ/(kg K)).
+        T (float): Temperature (K).
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-    prop_gamma calculates the sound velocity
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-    gamma --> adiabatic expansion coefficient
-    Rg --> [kJ/(kg*K)] Specific R
-    T --> [K] Temperature
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-    a --> [m/s] Sound speed
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    * Python HGS 1.0 from Matlab HGS 2.0
-    * By Caleb Fuster, Manel Soria and Arnau Miró
-    * ESEIAAT UPC
-    """
+    Returns:
+        float: Speed of sound (m/s).
+    '''
     return np.sqrt(gamma * T * rg * 1.0e3)
 
 
 def partial(n, P, ids, hgs_data):
-    """
-    Compute partial pressure of gas mixtures
-    """
+    '''Partial pressures of a gas mixture. Raises an error if a species is not a gas.
+
+    Args:
+        n (sequence): Amount of each species (mol).
+        P (float): Absolute pressure (bar).
+        ids (sequence): Species indices in composition order.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        list: Partial pressure of each species (bar).
+    '''
     # Check that  the mixture only contains gases
     st = [hgs_data["state"][i] == "G" for i in ids]
     if not np.all(st):
@@ -124,9 +84,20 @@ def partial(n, P, ids, hgs_data):
 
 ## ---------- Function   ---------- #
 def hgs_prop_ids(ids, n, T, P, args, hgs_data):
-    """
-    Main function for hgs_prop working with ids instead of species
-    """
+    '''Evaluate mixture properties with species given as database indices.
+
+    Args:
+        ids (sequence): Species indices in composition order.
+        n (sequence): Amount of each species (mol).
+        T (sequence): Temperature of each species (K).
+        P (float): Absolute pressure (bar).
+        args (sequence): Property keys in return order (case-insensitive). An empty sequence
+            selects mm, cp, cv, h, s, g, rg, gamma and a.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        list: Requested properties in request order.
+    '''
     keys = [key.lower() for key in args] or ["mm","cp","cv","h","s","g","rg","gamma","a"]
     # Every key must be known so that the outputs follow the request order.
     for key,name in zip(keys,args):

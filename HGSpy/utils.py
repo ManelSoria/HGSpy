@@ -36,27 +36,36 @@ def get_options(key):
 
 
 def raiseError(errmsg):
-    """
-    Raise a controlled error and abort execution on
-    all processes.
-    """
+    '''Print an error message and stop the program when errors are enabled. With errors
+    disabled the call returns and execution continues.
+
+    Args:
+        errmsg (str): Error message.
+    '''
     if OPTS["errors"]:
         print("Error: %s" % (errmsg), file=sys.stderr, flush=True)
         sys.exit(1)
 
 
 def raiseWarning(warnmsg):
-    """
-    Raise a controlled warning but don't abort execution on
-    all processes.
-    """
+    '''Print a warning message when warnings are enabled.
+
+    Args:
+        warnmsg (str): Warning message.
+    '''
     if OPTS["warnings"]:
         print("Warning: %s" % (warnmsg), file=sys.stderr, flush=True)
 
 
 def truncate(value, precision):
-    """
-    Truncate array by a certain precision
-    """
+    '''Round a value to a number of decimals. Despite the name, the value is rounded, not truncated.
+
+    Args:
+        value (float or np.ndarray): Value to round.
+        precision (int): Number of decimals.
+
+    Returns:
+        float or np.ndarray: Rounded value.
+    '''
     fact = 10**precision
     return np.round(value * fact) / fact

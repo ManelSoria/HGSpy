@@ -20,9 +20,27 @@ from HGSpy.hgs_solver import _eqcond_ids, options as opt_sec
 
 
 def hgs_Tp_ids(ids, n0, typ, V0, P, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data):
-    """
-    Main function for hgs_Tp working with ids instead of species
-    """
+    '''Find the adiabatic temperature with species given as database indices.
+
+    Args:
+        ids (sequence): Species indices in composition order.
+        n0 (sequence): Initial amount of each species (mol).
+        typ (str): 'T' for inlet temperatures or 'H' for the total inlet enthalpy.
+        V0 (sequence): Inlet temperature of each species (K), or the total inlet enthalpy (kJ)
+            as its first entry.
+        P (float): Absolute pressure (bar).
+        flow (str): Composition model, 'shifting' or 'frozen'.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Keyword arguments for the selected SciPy temperature solver.
+        opt_sec (dict): HGS secant solver settings.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Temperature (K), amounts (mol) and solver status, 1 for convergence and -1 for
+            a failed search.
+    '''
     # Compute initial enthalpy
     H = hgs_prop_ids(ids, n0, V0, P, ["H"], hgs_data)[0] if typ == "T" else V0[0]
     # Solve for adiabatic flame temperature

@@ -36,18 +36,48 @@ ISENTROPIC_OPTIONS = {
 
 
 def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
-    """
-    Function to look for entropy given a pressure and temperature
-    """
+    '''Entropy residual at a trial temperature with the composition in equilibrium.
+
+    Args:
+        S (float): Target entropy (kJ/K).
+        Tstar (float): Trial temperature (K).
+        Pstar (float): Absolute pressure (bar).
+        ids (sequence): Species indices in composition order.
+        ni (sequence): Amount of each species (mol). They set the element inventory.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Entropy minus the target (kJ/K) and the equilibrium amounts (mol).
+    '''
     ni, _ = hgs_eq_ids(ids, ni, [Tstar] * len(ni), Pstar, opt_eq, hgs_data)
     Si = hgs_prop_ids(ids, ni, [Tstar] * len(ni), Pstar, ["S"], hgs_data)[0]
     return Si - S, ni
 
 
 def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
-    """
-    Function to look for Mach number given a pressure
-    """
+    '''Mach residual at a trial pressure with the composition in equilibrium. Solves the
+    isentropic temperature at the trial pressure and compares the outlet Mach number with
+    the target.
+
+    Args:
+        V1 (float): Target Mach number.
+        m (float): Mixture mass (kg).
+        h1 (float): Inlet specific enthalpy (kJ/kg).
+        Pstar (float): Trial pressure (bar).
+        S (float): Inlet entropy (kJ/K).
+        ids (sequence): Species indices in composition order.
+        n (sequence): Starting amounts for the temperature search (mol).
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        hgs_data (HGSData): Thermodynamic database.
+        temperature_options (dict): Temperature search settings.
+
+    Returns:
+        tuple: Target minus outlet Mach number and the outlet amounts (mol).
+
+    Raises:
+        RuntimeError: The temperature search fails.
+    '''
     Tstar, n, flag = hgs_secant(
         lambda Ti, ni: hastobeS_shifting(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
         n,
@@ -65,17 +95,46 @@ def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature
 
 
 def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
-    """
-    Function to look for entropy given a pressure and temperature
-    """
+    '''Entropy residual at a trial temperature with a fixed composition.
+
+    Args:
+        S (float): Target entropy (kJ/K).
+        Tstar (float): Trial temperature (K).
+        Pstar (float): Absolute pressure (bar).
+        ids (sequence): Species indices in composition order.
+        ni (sequence): Amount of each species (mol).
+        opt_eq (dict): Not used. Both composition models share the signature.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Entropy minus the target (kJ/K) and the unchanged amounts (mol).
+    '''
     Si = hgs_prop_ids(ids, ni, [Tstar] * len(ni), Pstar, ["S"], hgs_data)[0]
     return Si - S, ni
 
 
 def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
-    """
-    Function to look for Mach number given a pressure
-    """
+    '''Mach residual at a trial pressure with a fixed composition. Solves the isentropic
+    temperature at the trial pressure and compares the outlet Mach number with the target.
+
+    Args:
+        V1 (float): Target Mach number.
+        m (float): Mixture mass (kg).
+        h1 (float): Inlet specific enthalpy (kJ/kg).
+        Pstar (float): Trial pressure (bar).
+        S (float): Inlet entropy (kJ/K).
+        ids (sequence): Species indices in composition order.
+        n (sequence): Starting amounts for the temperature search (mol).
+        opt_eq (dict): Not used. Both composition models share the signature.
+        hgs_data (HGSData): Thermodynamic database.
+        temperature_options (dict): Temperature search settings.
+
+    Returns:
+        tuple: Target minus outlet Mach number and the unchanged amounts (mol).
+
+    Raises:
+        RuntimeError: The temperature search fails.
+    '''
     Tstar, n, flag = hgs_secant(
         lambda Ti, ni: hastobeS_frozen(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
         n,
@@ -96,9 +155,32 @@ def hgs_isentropic_ids(
     ids, n0, T0, P0, type, V1, flow, solver, Tstar, opt_eq, opt_sci, opt_sec, hgs_data, options2=None,
     *, inlet=None
 ):
-    """
-    Main function for hgs_isentropic working with ids instead of species
-    """
+    '''Expand isentropically with species given as database indices.
+
+    Args:
+        ids (sequence): Species indices in composition order.
+        n0 (sequence): Inlet amount of each species (mol).
+        T0 (sequence): Inlet temperature of each species (K).
+        P0 (float): Absolute inlet pressure (bar).
+        type (str): Outlet constraint, 'P' for pressure or 'M' for Mach number.
+        V1 (float): Outlet pressure (bar) for 'P', or outlet Mach number for 'M'.
+        flow (str): Composition model, 'shifting' or 'frozen'.
+        solver (str): Temperature solver, normally 'hgs_secant'.
+        Tstar (float): Initial temperature estimate (K) for a SciPy solver.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        opt_sci (dict): Keyword arguments for the selected SciPy temperature solver.
+        opt_sec (dict): Temperature search settings. epsy=None scales the entropy tolerance
+            with the largest inlet amount.
+        hgs_data (HGSData): Thermodynamic database.
+        options2 (dict): Pressure search overrides for a prescribed Mach number.
+        inlet (sequence): Inlet entropy (kJ/K), molar mass (g/mol) and enthalpy (kJ), to skip
+            computing them again in a pressure sweep.
+
+    Returns:
+        tuple: Temperature (K), amounts (mol), outlet velocity (m/s), Mach number for 'P' or
+            pressure (bar) for 'M', and status: 1 for convergence, -1 for a failed temperature
+            search and -3 for a failed pressure search.
+    '''
     # A misspelled composition model must not fall back to either one.
     if flow.lower() not in FLOWS:
         raiseError(f"Flow <{flow}> not understood: use shifting or frozen")

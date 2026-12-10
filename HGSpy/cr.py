@@ -23,9 +23,16 @@ CR_DISABLED = os.getenv("UNITTEST","False").lower() in ("true","1","t")
 
 
 class channel:
-    """
-    This is a channel for the cr counter
-    """
+    r'''Timing statistics of one cr channel.
+
+    Args:
+        name (str): Channel name.
+        tmax (float): Longest recorded interval (s).
+        tmin (float): Shortest recorded interval (s).
+        tsum (float): Total recorded time (s).
+        nop (int): Number of recorded intervals.
+        tini (float): Start instant of the running interval (s), or 0 when the channel is stopped.
+    '''
 
     def __init__(self, name, tmax, tmin, tsum, nop, tini):
         self._name = name  # Name of the channel
@@ -61,9 +68,7 @@ class channel:
         return self
 
     def reset(self):
-        """
-        Reset the channel
-        """
+        '''Clear the statistics and stop the channel.'''
         self._tmax = 0.0
         self._tmin = 0.0
         self._tsum = 0.0
@@ -71,84 +76,126 @@ class channel:
         self._tini = 0.0
 
     def restart(self):
+        '''Stop the channel without recording an interval.'''
         self._tini = 0.0
 
     def start(self, tini):
+        '''Start the channel.
+
+        Args:
+            tini (float): Start instant (s).
+        '''
         self._tini = tini
 
     def increase_nop(self):
+        '''Count one more recorded interval.'''
         self._nop += 1
 
     def increase_time(self, time):
+        '''Add an interval to the total time.
+
+        Args:
+            time (float): Interval (s).
+        '''
         self._tsum += time
 
     def set_max(self, time):
+        '''Update the longest interval. The first interval always sets it.
+
+        Args:
+            time (float): Interval (s).
+        '''
         if time > self._tmax or self._nop == 1:
             self._tmax = time
 
     def set_min(self, time):
+        '''Update the shortest interval. The first interval always sets it.
+
+        Args:
+            time (float): Interval (s).
+        '''
         if time < self._tmin or self._nop == 1:
             self._tmin = time
 
     def elapsed(self, time):
+        '''Time since the channel started.
+
+        Args:
+            time (float): Current instant (s).
+
+        Returns:
+            float: Elapsed time (s).
+        '''
         return time - self._tini
 
     def is_running(self):
+        '''Whether the channel is timing an interval.
+
+        Returns:
+            bool: True while the channel runs.
+        '''
         return not self._tini == 0
 
     @classmethod
     def new(cls, name):
-        '''Construct a database from its component fields.
+        '''Construct a stopped channel with empty statistics.
 
         Args:
-            name (list): Species names.
+            name (str): Channel name.
 
         Returns:
-            HGSData: New database.
+            channel: New channel.
         '''
         return cls(name, 0, 0, 0, 0, 0)
 
     @property
     def name(self):
+        '''Channel name (str).'''
         return self._name
 
     @property
     def nop(self):
+        '''Number of recorded intervals (int).'''
         return self._nop
 
     @property
     def tmin(self):
+        '''Shortest recorded interval (s).'''
         return self._tmin
 
     @property
     def tmax(self):
+        '''Longest recorded interval (s).'''
         return self._tmax
 
     @property
     def tavg(self):
+        '''Average recorded interval (s), or 0 when nothing was recorded.'''
         return self._tsum / (1.0 * self._nop) if self._nop > 0 else 0.0
 
     @property
     def tsum(self):
+        '''Total recorded time (s).'''
         return self._tsum
 
     @property
     def report(self):
+        '''Statistics as an array: count, shortest, longest, average and total time (s).'''
         return np.array([self.nop, self.tmin, self.tmax, self.tavg, self.tsum])
 
 
 def _newch(ch_name):
-    """
+    '''
     Add a new channel to the list
-    """
+    '''
     CHANNEL_DICT[ch_name] = channel.new(ch_name)
     return CHANNEL_DICT[ch_name]
 
 
 def _findch(ch_name):
-    """
+    '''
     Look for the channel
-    """
+    '''
     return CHANNEL_DICT[ch_name] if ch_name in CHANNEL_DICT.keys() else None
 
 
@@ -157,27 +204,27 @@ def _addsuff(ch_name, suff=-1):
 
 
 def _findch_crash(ch_name):
-    """
+    '''
     Look for the channel and crash if it does not exist
-    """
+    '''
     if not ch_name in CHANNEL_DICT.keys():
         raiseError("Channel %s does not exist!" % ch_name)
     return CHANNEL_DICT[ch_name]
 
 
 def _findch_create(ch_name):
-    """
+    '''
     Find the channel and if not found create it
-    """
+    '''
     return CHANNEL_DICT[ch_name] if ch_name in CHANNEL_DICT.keys() else _newch(ch_name)
 
 
 def _gettime():
-    """
+    '''
     Returns the number of second since an arbitrary instant but fixed.
     Returned value will always be > 0. The clock is monotonic, so changes to
     the system time do not affect the measured intervals.
-    """
+    '''
     return time_module.perf_counter()
 
 
@@ -209,7 +256,7 @@ def _report_serial(fname):
 
 
 def cr_reset():
-    """Clear all timing channels and their statistics."""
+    '''Clear all timing channels and their statistics.'''
     CHANNEL_DICT.clear()
 
 
@@ -223,9 +270,11 @@ def cr_info(rank=-1):
 
 
 def cr_report(filename):
-    """
-    Print a report of the execution times in a file
-    """
+    '''Write the cumulative timing statistics to a file.
+
+    Args:
+        filename (str): Output file path.
+    '''
     _report_serial(filename)
 
 
@@ -264,9 +313,15 @@ def cr_stop(ch_name, suff):
 
 
 def cr_time(ch_name, suff):
-    """
-    Get the time of a channel that is running; channel keeps running
-    """
+    '''Read the time since a running channel started. The channel keeps running.
+
+    Args:
+        ch_name (str): Timing channel name.
+        suff (int): Channel suffix. Zero selects the unsuffixed channel.
+
+    Returns:
+        float: Elapsed time (s).
+    '''
     end = _gettime()
     name_tmp = _addsuff(ch_name, suff)
     channel = _findch_crash(name_tmp)
@@ -275,7 +330,12 @@ def cr_time(ch_name, suff):
 
 @contextmanager
 def cr_block(ch_name,suff=0):
-    """Time a block on the named channel with the optional numeric suffix."""
+    '''Time a block of code on a channel. A reset inside the block discards the channel.
+
+    Args:
+        ch_name (str): Timing channel name.
+        suff (int): Channel suffix. Zero selects the unsuffixed channel.
+    '''
     cr_start(ch_name,suff)
     name = _addsuff(ch_name,suff)
     active = CHANNEL_DICT[name]
@@ -288,9 +348,16 @@ def cr_block(ch_name,suff=0):
 
 
 def cr(ch_name, suff=0):
-    """
-    Decorator for cr
-    """
+    '''Decorator that times each call of a function on a channel. Timing is skipped
+    when the UNITTEST environment variable was set before the import.
+
+    Args:
+        ch_name (str): Timing channel name.
+        suff (int): Channel suffix. Zero selects the unsuffixed channel.
+
+    Returns:
+        callable: Decorator for the function to time.
+    '''
 
     def decorator(func):
         @functools.wraps(func)

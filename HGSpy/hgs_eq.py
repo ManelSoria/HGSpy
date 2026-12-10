@@ -31,6 +31,15 @@ options = {
 # Parameters minimization
 @lru_cache(maxsize=1)
 def _element_matrix(composition):
+    '''Build the element balance matrix of an ordered composition. The last result is cached.
+
+    Args:
+        composition (tuple): For each species, a tuple of (element, count) pairs.
+
+    Returns:
+        np.ndarray: Read-only atom counts, one row per element in sorted order and one column
+            per species.
+    '''
     elements = sorted({element for species in composition for element,count in species})
     rows = {element:i for i,element in enumerate(elements)}
     matrix = np.zeros((len(elements),len(composition)))
@@ -69,7 +78,22 @@ def parameters_min(ids, n0, hgs_data):
 
 
 def _refine_gas_equilibrium(A,b,estimate,g0,pressure,tol):
-    """Refine the ideal gas stationarity and element balances in logarithmic variables."""
+    '''Refine the ideal gas stationarity and element balances in logarithmic variables.
+
+    Args:
+        A (np.ndarray): Element balance matrix, elements by species.
+        b (np.ndarray): Amount of each element.
+        estimate (np.ndarray): Amounts from the Gibbs minimiser.
+        g0 (np.ndarray): Standard Gibbs energy of each species divided by the energy scale.
+        pressure (float): Absolute pressure (bar).
+        tol (float): Largest accepted residual of the refined equations.
+
+    Returns:
+        np.ndarray: Refined amounts, zero for species that carry an absent element.
+
+    Raises:
+        RuntimeError: The refined element balances miss the tolerance.
+    '''
     # An element with zero inventory excludes every species carrying that element.
     present = b > 0.
     allowed = ~np.any(A[~present] > 0.,axis=0)
@@ -110,9 +134,23 @@ def _refine_gas_equilibrium(A,b,estimate,g0,pressure,tol):
 
 
 def hgs_eq_ids(ids, n0, T, P, options, hgs_data):
-    """
-    Main function for hgs_eq working with ids instead of species
-    """
+    '''Minimise Gibbs energy with species given as database indices.
+
+    Args:
+        ids (sequence): Species indices in composition order.
+        n0 (sequence): Initial amount of each species (mol).
+        T (sequence): Temperature of each species (K).
+        P (float): Absolute pressure (bar).
+        options (dict): Minimiser settings: method, tol and options.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Equilibrium amounts (mol) and minimum total Gibbs energy (kJ).
+
+    Raises:
+        ValueError: The total initial amount is not positive and finite.
+        RuntimeError: The minimiser fails or the refined balances miss the tolerance.
+    '''
     # Entropy uses ideal gas partial pressures for every species.
     if any(hgs_data["state"][i] != "G" for i in ids):
         raiseError("Ups,.. Right now entropy can be calculated only for gas mixtures")

@@ -37,6 +37,17 @@ THERMO_RTOL = 1.e-8
 FLOWS = ["shifting","frozen"]
 
 def _thermal_options(settings,target,n0):
+    '''Merge temperature solver settings with the defaults.
+
+    Args:
+        settings (dict): Solver overrides.
+        target (float): Target enthalpy (kJ) or entropy (kJ/K).
+        n0 (sequence): Initial amount of each species (mol).
+
+    Returns:
+        dict: Settings. epsy=None becomes THERMO_RTOL times the larger of the absolute target
+            and the initial mole count.
+    '''
     settings = {**options,**settings}
     if settings["epsy"] is None:
         # A per-mole floor keeps zero targets usable and scales with the batch.
@@ -45,32 +56,76 @@ def _thermal_options(settings,target,n0):
 
 
 def hastobezeroH_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
-    """
-    Function that must be zero for tipo == H
-    """
+    '''Enthalpy residual at a trial temperature with the composition in equilibrium.
+
+    Args:
+        T (float): Trial temperature (K).
+        P (float): Absolute pressure (bar).
+        ni (sequence): Amount of each species (mol). They set the element inventory.
+        ids (sequence): Species indices in composition order.
+        V0 (float): Target enthalpy (kJ).
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Enthalpy minus the target (kJ) and the equilibrium amounts (mol).
+    '''
     ni, _ = hgs_eq_ids(ids, ni, [T] * len(ids), P, opt_eq, hgs_data)
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["H"], hgs_data)[0] - V0, ni
 
 
 def hastobezeroH_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
-    """
-    Function that must be zero for tipo == H
-    """
+    '''Enthalpy residual at a trial temperature with a fixed composition.
+
+    Args:
+        T (float): Trial temperature (K).
+        P (float): Absolute pressure (bar).
+        ni (sequence): Amount of each species (mol).
+        ids (sequence): Species indices in composition order.
+        V0 (float): Target enthalpy (kJ).
+        opt_eq (dict): Not used. Both composition models share the signature.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Enthalpy minus the target (kJ) and the unchanged amounts (mol).
+    '''
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["H"], hgs_data)[0] - V0, ni
 
 
 def hastobezeroS_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
-    """
-    Function that must be zero for tipo == S
-    """
+    '''Entropy residual at a trial temperature with the composition in equilibrium.
+
+    Args:
+        T (float): Trial temperature (K).
+        P (float): Absolute pressure (bar).
+        ni (sequence): Amount of each species (mol). They set the element inventory.
+        ids (sequence): Species indices in composition order.
+        V0 (float): Target entropy (kJ/K).
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Entropy minus the target (kJ/K) and the equilibrium amounts (mol).
+    '''
     ni, _ = hgs_eq_ids(ids, ni, [T] * len(ids), P, opt_eq, hgs_data)
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["S"], hgs_data)[0] - V0, ni
 
 
 def hastobezeroS_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
-    """
-    Function that must be zero for tipo == S
-    """
+    '''Entropy residual at a trial temperature with a fixed composition.
+
+    Args:
+        T (float): Trial temperature (K).
+        P (float): Absolute pressure (bar).
+        ni (sequence): Amount of each species (mol).
+        ids (sequence): Species indices in composition order.
+        V0 (float): Target entropy (kJ/K).
+        opt_eq (dict): Not used. Both composition models share the signature.
+        hgs_data (HGSData): Thermodynamic database.
+
+    Returns:
+        tuple: Entropy minus the target (kJ/K) and the unchanged amounts (mol).
+    '''
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["S"], hgs_data)[0] - V0, ni
 
 

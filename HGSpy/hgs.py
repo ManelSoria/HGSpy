@@ -106,15 +106,15 @@ class HGSData:
 
     # Set and get functions
     def __getitem__(self, key):
-        """
+        '''
         Recover the value of a variable given its key
-        """
+        '''
         return self._data[key]
 
     def __setitem__(self, key, value):
-        """
+        '''
         Set the value of a variable given its key
-        """
+        '''
         self._data[key] = value
         self._index     = None
 

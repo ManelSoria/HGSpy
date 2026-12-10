@@ -21,13 +21,28 @@ URLDATA = "https://respecth.elte.hu/burcat/THERM.DAT"
 
 
 def fix_str_float(s):
+    '''Convert a Fortran number field into text that float() accepts. Replaces the D
+    exponent marker with E, adds the sign of a bare exponent and removes spaces.
+
+    Args:
+        s (str): Number field.
+
+    Returns:
+        str: Number text.
+    '''
     return s.replace("D", "E").replace("E ", "E+").replace(" ", "")
 
 
 def parse_chemkin_elem(e):
-    """
-    Parse a single element of the database
-    """
+    '''Parse one four-line species entry of the Burcat file.
+
+    Args:
+        e (str): Entry text.
+
+    Returns:
+        dict or None: Name, element symbols, atom counts, phase code, temperature limits and
+            both coefficient sets, or None for the entries that are skipped (air and MgCl2).
+    '''
     out = {}
     # Parse name up to the first whitespace
     i1 = e.find(" ")

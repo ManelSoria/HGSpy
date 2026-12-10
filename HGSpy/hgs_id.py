@@ -16,33 +16,19 @@ from HGSpy.utils import raiseError
 
 
 def find_hgs_id(name, hgs_data, combination, ns, raise_error):
-    """
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
+    '''Look up the index of one species or mixture name.
 
-     ids = find_hgs_id(name, hgs_data, combination, ns)
+    Args:
+        name (str): Species or mixture name.
+        hgs_data (HGSData): Thermodynamic database.
+        combination (bool): Whether the database holds mixtures.
+        ns (int): Number of species. Not used by the lookup.
+        raise_error (bool): Raise an error for an unknown name.
 
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-
-     ismember returns which index a string is found in a list of the database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Inputs:
-    -----------------------------------------------------------------------------
-     name --> String to find
-     hgs_data --> Database
-     combination --> Boolean to determinate if exist mixtures
-     ns --> Length of the database
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-    Outputs:
-    -----------------------------------------------------------------------------
-     ids --> Index where the string was found
-
-    *+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*+*
-     * Python HGS 1.0 from Matlab HGS 2.0
-     * By Caleb Fuster, Manel Soria and Arnau Miró
-     * ESEIAAT UPC
-    """
+    Returns:
+        int or None: Index of the species, the number of species plus the position of the
+            mixture, or None for an unknown name when raise_error is False.
+    '''
     index = hgs_data._name_index(name)
     # A species name returns its index, for example 2246 for H2O.
     if index is not None:
