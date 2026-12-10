@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs_find.
+#
+# Unit tests of hgs_find.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import copy
 import unittest
 from test.mock_database import mock_data_mixture

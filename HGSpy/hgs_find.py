@@ -1,13 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-HGS Mixture main functions
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy hgs_find.
+#
+# Search species and mixtures by name.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 from HGSpy.hgs import _DEFAULT_DATA
 from HGSpy.cr import cr

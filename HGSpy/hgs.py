@@ -1,13 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-HGS main class
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy hgs.
+#
+# Species database class and NASA polynomial properties.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 import numpy as np, pickle as pkl
 

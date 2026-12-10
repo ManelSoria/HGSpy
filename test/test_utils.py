@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_utils.
+#
+# Unit tests of utils.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 from unittest.mock import patch
 from HGSpy.utils import set_options, get_options, raiseError, raiseWarning, truncate

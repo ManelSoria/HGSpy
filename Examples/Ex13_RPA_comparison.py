@@ -1,18 +1,19 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************%
+#!/usr/bin/env python
+#
+# HGSpy example 13: RPA comparison.
 #
 # RPA vs HGStp && HGSisentropic.
 # LH2-LOX reaction
-#
 # RPA is a code for rocket combustion and expansion in a nozzle.
 # Search it on the web for more info. https://www.rocket-propulsion.com/index.htm
 # We compare our HGS algorithms with their results for a LH2-LOX combustion
-#
 # You can find a screen capture of the RPA solution in the file
 # RPA_H2_O2_ex.PNG
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

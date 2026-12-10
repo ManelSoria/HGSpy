@@ -1,13 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-Data downloading routines
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy downloader.
+#
+# Download and parse the Burcat database into an HGS database.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 import os, urllib.request, numpy as np
 

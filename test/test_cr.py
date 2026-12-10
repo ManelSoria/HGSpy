@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_cr.
+#
+# Unit tests of cr.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import os
 import tempfile
 import unittest

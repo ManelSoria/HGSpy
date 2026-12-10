@@ -1,13 +1,16 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************%
+#!/usr/bin/env python
+#
+# HGSpy example 08: H2 O2 reaction enthalpy change.
+#
 # Adiabatic H2 / O2 reaction with dissociation
 # (as an example of how HPStp looks for the temperature)
-#
 # Inlet: H2, O2 
 # Outlet: H2O + (1/2)O2 at Tp
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

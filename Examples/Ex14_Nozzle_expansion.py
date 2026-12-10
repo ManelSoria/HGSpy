@@ -1,14 +1,16 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************%
+#!/usr/bin/env python
+#
+# HGSpy example 14: Nozzle expansion.
 #
 # Nozzle expansion process.
 # LH2-LOX reaction
-#
 # Exemplification of the differents variables across of a nozzle expansion
 # Changing the for of the P vector by a solver is what HGSnozzle does.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

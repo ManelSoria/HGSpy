@@ -1,11 +1,14 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************
+#!/usr/bin/env python
+#
+# HGSpy example 06: adiabatic flame T.
 #
 # Adiabatic flame temperature with dissociation
 # this code is an example to understand HGStp
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs.
+#
+# Unit tests of hgs.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 from unittest.mock import patch
 import HGSpy.hgs_id as hgs_id_module

@@ -1,13 +1,15 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************
+#!/usr/bin/env python
+#
+# HGSpy example 02: flame temperature no dis.
 #
 # CH4 combustion without dissociation
-# 
 # Inlet: 6.25 CH4 + 25 O2 + 25.79/21 N2 at Tr
 # Outlet: 12.5 H2O + 12.5 O2 + 25.79/21 N2 at Tp
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

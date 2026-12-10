@@ -1,13 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-HGS Adiabatic flame temperature algorithm
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy hgs_nozzle.
+#
+# Isentropic nozzle expansion over a list of outlet pressures.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 import numpy as np
 

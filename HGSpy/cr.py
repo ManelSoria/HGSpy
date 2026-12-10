@@ -1,10 +1,13 @@
-#!/bin/env python
+#!/usr/bin/env python
 #
-# SATELLITE TOOLS
+# HGSpy cr.
 #
 # Chrono module for performance profiling.
 #
-# Arnau Miro, Elena Terzic
+# By Arnau Miro and Elena Terzic.
+#
+# Last rev: 10/12/2026
+
 from contextlib import contextmanager
 import copy, os
 

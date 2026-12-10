@@ -1,13 +1,15 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************
+#!/usr/bin/env python
+#
+# HGSpy example 04: eq CO2.
 #
 #  CO2 dissociation equilibrium solved with K
-#
 # 1 CO2    <-> 1 CO + (1/2)O2 
 #   1-z          z       z/2
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

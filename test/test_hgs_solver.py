@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs_solver.
+#
+# Unit tests of hgs_solver.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import copy
 import unittest
 from unittest.mock import patch

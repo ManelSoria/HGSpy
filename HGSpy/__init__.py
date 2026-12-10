@@ -1,11 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy.
+#
+# HGS chemical equation solver: public interface of the package.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 __version__ = "1.1"
 

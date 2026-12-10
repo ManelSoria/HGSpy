@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs_eq.
+#
+# Unit tests of hgs_eq.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 from unittest.mock import patch, MagicMock
 import HGSpy.hgs_eq as hgs_eq_module

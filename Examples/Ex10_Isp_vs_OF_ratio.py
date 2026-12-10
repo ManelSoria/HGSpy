@@ -1,10 +1,13 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************%
+#!/usr/bin/env python
+#
+# HGSpy example 10: Isp vs OF ratio.
 #
 # Compute the ISP of H2, O2 mixture vs OF ratio (LIQUID FUEL)
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

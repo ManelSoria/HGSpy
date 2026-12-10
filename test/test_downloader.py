@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_downloader.
+#
+# Unit tests of downloader.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 
 from HGSpy.data import download

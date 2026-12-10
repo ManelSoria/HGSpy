@@ -1,13 +1,12 @@
-"""
-***************************************************************************************************
-HGS CHEMICAL EQUATION SOLVER
-
-Definitions of useful variables
-
-By Caleb Fuster, Manel Soria and Arnau Miró
-ESEIAAT UPC      
-***************************************************************************************************
-"""
+#!/usr/bin/env python
+#
+# HGSpy definitions.
+#
+# Physical constants and element molar masses.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
 
 # Universal gas constant
 R = 8.3144621 / 1000.0  # [kJ/(mol*K)]

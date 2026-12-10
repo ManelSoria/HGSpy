@@ -1,13 +1,15 @@
-#***********************************************************************************************************
-# *HGSpy 
-# *By Caleb Fuster, Manel Soria and Arnau Miró
-# *ESEIAAT UPC      
-#***********************************************************************************************************
+#!/usr/bin/env python
+#
+# HGSpy example 05: equilibrium H2 O2.
 #
 # H2O equilibrium dissociation for different values of
 #             temperature (T)
-#
 # H20 <-> H2 + O2 + H + O + OH
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró, ESEIAAT UPC.
+#
+# Last rev: 10/12/2026
+
 from __future__ import print_function
 
 import numpy as np, HGSpy as HGS

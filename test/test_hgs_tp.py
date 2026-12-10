@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs_tp.
+#
+# Unit tests of hgs_tp.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 from unittest.mock import patch
 import HGSpy.hgs_Tp as hgs_Tp_module

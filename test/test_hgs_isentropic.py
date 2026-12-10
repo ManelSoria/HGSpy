@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+#
+# HGSpy tests test_hgs_isentropic.
+#
+# Unit tests of hgs_isentropic.
+#
+# By Caleb Fuster, Manel Soria and Arnau Miró.
+#
+# Last rev: 10/12/2026
+
 import unittest
 from unittest.mock import patch
 import HGSpy.hgs_isentropic as hgs_isentropic_module
