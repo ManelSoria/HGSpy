@@ -25,16 +25,16 @@ def hgs_secant(fun, n0, options=None, *, ilevel=0):
             mol.
         options (dict): Optional overrides. The default bracket is [300, 4000], with
             maxiter=200, epsx=5 and epsy=1. The solve succeeds when the residual is
-            within epsy, and fails when the trial value comes within epsx of both
-            bracket ends first. The bisection threshold fchange is 50. Brackets wider
+            within epsy, or when the trial value comes within epsx of both bracket
+            ends. The bisection threshold fchange is 50. Brackets wider
             than maxrange=1500 trigger a quadratic estimate with half-width dTp=100.
             Set info=1 to print iterations (default 0).
         ilevel (int): Suffix distinguishing nested timing channels.
 
     Returns:
         tuple: Root, composition at the root and solver status. Solver status: 1 for
-            convergence, -1 for the iteration limit, a bracket narrower than epsx, a
-            nonfinite residual or a stalled step.
+            convergence, -1 for the iteration limit, a nonfinite residual or a stalled
+            step.
 
     Raises:
         RuntimeError: The bracket ends give a nonfinite residual or no sign change.
@@ -126,9 +126,9 @@ def _secant(fun,n0,settings):
         # A nonfinite residual or a step onto an end cannot progress: returns ([], [], -1).
         if not np.isfinite(yc) or xc == x1 or xc == x2:
             return [], [], -1
-        # The trial value is within epsx of both ends while the residual is above epsy: returns ([], [], -1).
+        # The trial value is within epsx of both ends: returns it as the root, for example (861.51, n, 1).
         if xc - x1 < epsx and x2 - xc < epsx:
-            return [], [], -1
+            return xc, n, 1
 
         if yc * y1 > 0:  # Change limits
             if x2 - xc < fchange or xc - x1 < fchange:

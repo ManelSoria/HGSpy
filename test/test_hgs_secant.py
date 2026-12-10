@@ -160,7 +160,10 @@ class HGSSecantTestCase(unittest.TestCase):
             'info': 0,
             'dTp': 1
         }
-        self.assertEqual(hgs_secant(fun, [3], opt_sec, ilevel=0), ([], [], -1))
+        # The step residual never meets epsy, so the search stops on the bracket width.
+        root, n, flag = hgs_secant(fun, [3], opt_sec, ilevel=0)
+        self.assertEqual(flag, 1)
+        self.assertAlmostEqual(root, 1., delta=1.e-3)
         self.assertLess(len(calls), 20)
 
     @patch.object(hgs_secant_module, 'cr_block')
