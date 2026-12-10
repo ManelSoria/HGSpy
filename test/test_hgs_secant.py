@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import HGSpy.hgs_secant as hgs_secant_module
 
 import numpy as np
 
@@ -25,7 +26,7 @@ class HGSSecantTestCase(unittest.TestCase):
         self.assertEqual(settings, {"xmin": 100., "maxrange": 5000.})
 
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant(self, mock_block):
         def fun(x,l):
             return x -20, l
@@ -44,7 +45,7 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertEqual(res, 20)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_squared(self, mock_block):
         def fun(x, l):
             return 0.0000001*x**2+ 2*x- 90, l
@@ -64,7 +65,7 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertAlmostEqual(res, 44.9999, places=4)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_squared_2(self, mock_block):
         def fun(x, l):
             return -0.0000001 * x ** 2 - 2 * x + 90, l
@@ -84,7 +85,7 @@ class HGSSecantTestCase(unittest.TestCase):
 
         self.assertAlmostEqual(res, 44.9999, places=4)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_no_sign_change(self, mock_block):
         def fun(x, l):
             return x - 20, l
@@ -104,7 +105,7 @@ class HGSSecantTestCase(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             hgs_secant(fun, [3], opt_sec, ilevel=0)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_nonfinite_end(self, mock_block):
         def fun(x, l):
             return (np.nan if x == 0. else x - 1.), l
@@ -112,7 +113,7 @@ class HGSSecantTestCase(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             hgs_secant(fun, [3], {'xmin': 0., 'xmax': 2.}, ilevel=0)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_out_of_iter(self, mock_block):
         calls = []
         def fun(x, l):
@@ -132,7 +133,7 @@ class HGSSecantTestCase(unittest.TestCase):
         self.assertEqual(hgs_secant(fun, [3], opt_sec, ilevel=0), ([], [], -1))
         self.assertEqual(len(calls), 5)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_bracket_below_epsx(self, mock_block):
         calls = []
         def fun(x, l):
@@ -152,7 +153,7 @@ class HGSSecantTestCase(unittest.TestCase):
         self.assertEqual(hgs_secant(fun, [3], opt_sec, ilevel=0), ([], [], -1))
         self.assertLess(len(calls), 20)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_accepted_refinement(self, mock_block):
         calls = []
         def fun(x, n):
@@ -168,7 +169,7 @@ class HGSSecantTestCase(unittest.TestCase):
         self.assertEqual(calls[5][1][0], 'n')
         self.assertAlmostEqual(calls[5][1][1], 800.)
 
-    @patch('HGSpy.hgs_secant.cr_block')
+    @patch.object(hgs_secant_module, 'cr_block')
     def test_hgs_secant_rejected_refinement(self, mock_block):
         calls = []
         def fun(x, n):

@@ -1,5 +1,7 @@
 import unittest
 from unittest.mock import patch
+import HGSpy.cr as cr_module
+import HGSpy.hgs_id as hgs_id_module
 from test.mock_database import mock_data, mock_data_mixture
 from HGSpy.hgs_id import hgs_id, find_hgs_id
 from HGSpy.hgs import HGSData
@@ -8,28 +10,28 @@ import copy
 class HGSIdTestCase(unittest.TestCase):
 
 
-    @patch('HGSpy.hgs_id.find_hgs_id')
+    @patch.object(hgs_id_module, 'find_hgs_id')
     def test_hgs_id(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data))
         _ = hgs_id(['species1', 'species2'], raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 2)
 
-    @patch('HGSpy.hgs_id.find_hgs_id')
+    @patch.object(hgs_id_module, 'find_hgs_id')
     def test_hgs_id_str(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data))
         _ = hgs_id('species1', raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 1)
 
-    @patch('HGSpy.hgs_id.find_hgs_id')
+    @patch.object(hgs_id_module, 'find_hgs_id')
     def test_hgs_id_mixture(self, mock_find_hgs_id):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture), )
         _ = hgs_id(['mixture1'], raise_error=True, hgs_data=data)
         mock_find_hgs_id.assert_called()
         self.assertEqual(mock_find_hgs_id.call_count, 1)
 
-    @patch('HGSpy.cr.cr_stop')
+    @patch.object(cr_module, 'cr_stop')
     @patch('builtins.print')
     def test_hgs_id_fail(self, mock_print, mock_cr):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))

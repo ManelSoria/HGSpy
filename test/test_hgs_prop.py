@@ -1,6 +1,7 @@
 import unittest
 import copy
 from unittest.mock import patch
+import HGSpy.hgs_prop as hgs_prop_module
 
 import numpy as np
 
@@ -45,14 +46,14 @@ class TestAddMixtureData(unittest.TestCase):
         with self.assertRaises(SystemExit):
             partial([1, 3], 1.2, [0, 2], self.mock_database)
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_all(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                                mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -78,14 +79,14 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_g.call_count, 2)
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_mm(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                               mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -105,14 +106,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_cp(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s,
                               mock_partial, mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -133,14 +134,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_cv(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s,
                               mock_partial, mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -161,14 +162,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_h(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                              mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -189,14 +190,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_s(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                              mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -218,14 +219,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_g(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                              mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -247,14 +248,14 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_g.call_count, 2)
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_rg(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s, mock_partial,
                               mock_g, mock_coef):
         mock_cp.side_effect = [10, 20, 10, 20, 10, 20]
@@ -274,14 +275,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_gamma(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s,
                                  mock_partial,
                                  mock_g, mock_coef):
@@ -304,14 +305,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_a(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s,
                              mock_partial,
                              mock_g, mock_coef):
@@ -334,14 +335,14 @@ class TestAddMixtureData(unittest.TestCase):
         mock_g.assert_not_called()
         mock_coef.assert_not_called()
 
-    @patch('HGSpy.hgs.HGSData.coefs')
-    @patch('HGSpy.hgs.HGSData.g')
-    @patch('HGSpy.hgs_prop.partial')
-    @patch('HGSpy.hgs.HGSData.s')
-    @patch('HGSpy.hgs.HGSData.h')
-    @patch('HGSpy.hgs.HGSData.cv')
-    @patch('HGSpy.hgs.HGSData.cp')
-    @patch('HGSpy.hgs.HGSData')
+    @patch('HGSpy.HGSData.coefs')
+    @patch('HGSpy.HGSData.g')
+    @patch.object(hgs_prop_module, 'partial')
+    @patch('HGSpy.HGSData.s')
+    @patch('HGSpy.HGSData.h')
+    @patch('HGSpy.HGSData.cv')
+    @patch('HGSpy.HGSData.cp')
+    @patch('HGSpy.HGSData')
     def test_hgs_props_ids_coef(self, mock_hgsdata, mock_cp, mock_cv, mock_h, mock_s,
                                 mock_partial,
                                 mock_g, mock_coef):
@@ -367,11 +368,11 @@ class TestAddMixtureData(unittest.TestCase):
         ('mm',), ('cp',), ('cv',), ('h',), ('s',), ('g',), ('rg',), ('gamma',), ('a',),
         ('coef',)
     ])
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     def test_hgs_single_species(self, properties, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                 mock_id, mock_rebuild):
         mock_id.side_effect = [[0, 1]]
@@ -390,11 +391,11 @@ class TestAddMixtureData(unittest.TestCase):
         ('mm',), ('cp',), ('cv',), ('h',), ('s',), ('g',), ('rg',), ('gamma',), ('a',),
         ('coef',)
     ])
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     def test_hgs_single_mixture(self, properties, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                 mock_id, mock_rebuild):
         mock_rebuild.side_effect = [(['species1', 'species2'], [0.5, 0.5])]
@@ -410,11 +411,11 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_rebuild.call_count, 1)
         self.assertEqual(res, 'success')
 
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     @patch('builtins.print')
     def test_hgs_single_wrong_property(self, mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                        mock_id,
@@ -436,11 +437,11 @@ class TestAddMixtureData(unittest.TestCase):
         (['species1', 'species2'], [1, 2], [300], [12]),
         (['species1', 'species2'], [1, 2], [300, 300], [12, 12])
     ])
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     @patch('builtins.print')
     def test_hgs_prop_species(self, config_species, config_mols, config_temp, config_pressure,
                               mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
@@ -467,11 +468,11 @@ class TestAddMixtureData(unittest.TestCase):
         (['species1', 'species2'], [1, 2], [300], [12]),
         (['species1', 'species2'], [1, 2], [300, 300], [12, 12])
     ])
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     @patch('builtins.print')
     def test_hgs_prop_mixture(self, config_species, config_mols, config_temp, config_pressure,
                               mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
@@ -490,11 +491,11 @@ class TestAddMixtureData(unittest.TestCase):
         self.assertEqual(mock_rebuild.call_count, 1)
         self.assertEqual(res, 'success')
 
-    @patch('HGSpy.hgs.HGSData.rebuild')
-    @patch('HGSpy.hgs.HGSData.id')
-    @patch('HGSpy.hgs.HGSData.__len__')
-    @patch('HGSpy.hgs.HGSData')
-    @patch('HGSpy.hgs_prop.hgs_prop_ids')
+    @patch('HGSpy.HGSData.rebuild')
+    @patch('HGSpy.HGSData.id')
+    @patch('HGSpy.HGSData.__len__')
+    @patch('HGSpy.HGSData')
+    @patch.object(hgs_prop_module, 'hgs_prop_ids')
     @patch('builtins.print')
     def test_hgs_prop_length_diff(self, mock_print, mock_hgs_prop_ids, mock_hgsdata, mock_len,
                                   mock_id, mock_rebuild):

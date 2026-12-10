@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import HGSpy.hgs_Tp as hgs_Tp_module
 from test.mock_database import mock_data, mock_data_mixture
 import copy
 from HGSpy.hgs import HGSData
@@ -7,8 +8,8 @@ from HGSpy.hgs_Tp import hgs_Tp, hgs_Tp_ids
 
 
 class HGSTpTestCase(unittest.TestCase):
-    @patch('HGSpy.hgs_Tp.hgs_prop_ids')
-    @patch('HGSpy.hgs_Tp._eqcond_ids')
+    @patch.object(hgs_Tp_module, 'hgs_prop_ids')
+    @patch.object(hgs_Tp_module, '_eqcond_ids')
     def test_hgs_Tp_ids(self, mock_hgs_solver, mock_hgs_prop):
         # Mock dependencies
         mock_hgs_solver.side_effect = [[1, 1, 1]]
@@ -21,21 +22,21 @@ class HGSTpTestCase(unittest.TestCase):
                             'tipo': 'Shifting', 'info': 0, 'dTp': 100},
                    hgs_data=HGSData().new(**copy.deepcopy(mock_data)))
 
-    @patch('HGSpy.hgs_Tp.hgs_Tp_ids')
+    @patch.object(hgs_Tp_module, 'hgs_Tp_ids')
     def test_hgs_Tp(self, mock_hgs_Tp_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_Tp_ids.side_effect = [[1, 1, 1]]
         # Test with mocked dependencies
         hgs_Tp(['species1', 'species2'], [2, 1], 'T', 1000, 1, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_Tp.hgs_Tp_ids')
+    @patch.object(hgs_Tp_module, 'hgs_Tp_ids')
     def test_hgs_Tp_other(self, mock_hgs_Tp_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_Tp_ids.side_effect = [[1, 1, 1]]
         # Test with mocked dependencies
         hgs_Tp(['species1', 'species2'], [2, 1], 'T', [1000, 1000], 1, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_Tp.hgs_Tp_ids')
+    @patch.object(hgs_Tp_module, 'hgs_Tp_ids')
     def test_hgs_Tp_mixture(self, mock_hgs_Tp_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 
@@ -43,7 +44,7 @@ class HGSTpTestCase(unittest.TestCase):
         # Test with mocked dependencies
         hgs_Tp(['mixture1'], [1], 'T', 1000, 1, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_Tp.hgs_Tp_ids')
+    @patch.object(hgs_Tp_module, 'hgs_Tp_ids')
     def test_hgs_Tp_H(self, mock_hgs_Tp_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 
@@ -51,7 +52,7 @@ class HGSTpTestCase(unittest.TestCase):
         # Test with mocked dependencies
         hgs_Tp(['mixture1'], [1], 'H', 1000, 1, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_Tp.hgs_Tp_ids')
+    @patch.object(hgs_Tp_module, 'hgs_Tp_ids')
     def test_hgs_Tp_H_other(self, mock_hgs_Tp_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 

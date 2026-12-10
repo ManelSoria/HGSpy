@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch, MagicMock
+import HGSpy.hgs_eq as hgs_eq_module
 from HGSpy.hgs_eq import parameters_min, hgs_eq_ids, hgs_eq, options
 from HGSpy.hgs import HGSData
 from test.mock_database import mock_data
@@ -47,7 +48,7 @@ class HGSeqTestCase(unittest.TestCase):
 
         data = HGSData().new(**copy.deepcopy(mock_data))
 
-        with self.assertRaises(SystemExit),  patch('HGSpy.hgs_eq.minimize', return_value=TmpClass()) as mock_minimize:
+        with self.assertRaises(SystemExit),  patch.object(hgs_eq_module, 'minimize', return_value=TmpClass()) as mock_minimize:
             x, fun = hgs_eq([0, 1], [1, 2, 3], 3000, 12, options, hgs_data=data)
 
 

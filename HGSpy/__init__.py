@@ -39,4 +39,6 @@ rebuild = hgs_rebuild
 print_info = hgs_print_info
 find = hgs_find
 
-del os
+del os, hgs, definitions, cr, utils
+del hgs_id, hgs_prop, hgs_solver, hgs_mixture, hgs_print
+del hgs_eq, hgs_Tp, hgs_isentropic, hgs_nozzle, hgs_secant

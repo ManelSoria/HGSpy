@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import HGSpy.hgs_id as hgs_id_module
 from HGSpy import g
 from HGSpy.hgs import HGSData
 from io import StringIO
@@ -46,7 +47,7 @@ class TestHGSData(unittest.TestCase):
         hgs_data['name'] = ['new_species1', 'new_species2']
         self.assertEqual(hgs_data['name'], ['new_species1', 'new_species2'])
 
-    @patch('HGSpy.hgs_id.hgs_id')
+    @patch.object(hgs_id_module, 'hgs_id')
     def test_id(self, mock_hgs_id):
         hgs_data = HGSData(self.sample_data)
         mock_hgs_id.return_value = [0, 1]

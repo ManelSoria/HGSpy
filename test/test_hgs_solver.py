@@ -1,6 +1,7 @@
 import copy
 import unittest
 from unittest.mock import patch
+import HGSpy.hgs_solver as hgs_solver_module
 from HGSpy.hgs_solver import options, hastobezeroH_frozen, hastobezeroS_frozen, \
     hastobezeroH_shifting, hastobezeroS_shifting, _eqcond_ids
 from HGSpy.hgs import HGSData
@@ -73,30 +74,30 @@ class HGSSolveTestCase(unittest.TestCase):
         self.data = mock_data
 
     def test_hastobezeroH_shifting(self):
-        with patch('HGSpy.hgs_solver.hgs_prop_ids') as mock_prop, \
-              patch('HGSpy.hgs_solver.hgs_eq_ids') as mock_eq:
+        with patch.object(hgs_solver_module, 'hgs_prop_ids') as mock_prop, \
+              patch.object(hgs_solver_module, 'hgs_eq_ids') as mock_eq:
             mock_eq.side_effect = [[1,2]]
             _ = hastobezeroH_shifting(300, 12, [1, 1], [0, 1], 0, options,
                                   HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_solver.hgs_prop_ids')
+    @patch.object(hgs_solver_module, 'hgs_prop_ids')
     def test_hastobezeroH_frozen(self, mock_hgs_prop):
         hastobezeroH_frozen(300, 12, [1, 1], [0, 1], 0, options,
                             HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_solver.hgs_prop_ids')
-    @patch('HGSpy.hgs_solver.hgs_eq_ids')
+    @patch.object(hgs_solver_module, 'hgs_prop_ids')
+    @patch.object(hgs_solver_module, 'hgs_eq_ids')
     def test_hastobezeroS_shifting(self, mock_hgs_eq, mock_hgs_prop):
         mock_hgs_eq.side_effect = [[1, 2]]
         hastobezeroS_shifting(300, 12, [1, 1], [0, 1], 0, options,
                               HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_solver.hgs_prop_ids')
+    @patch.object(hgs_solver_module, 'hgs_prop_ids')
     def test_hastobezeroS_frozen(self, mock_hgs_prop):
         hastobezeroS_frozen(300, 12, [1, 1], [0, 1], 0, options,
                             HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_solver.hgs_secant')
+    @patch.object(hgs_solver_module, 'hgs_secant')
     def test_hgs_solver_H(self, mock_hgs_secant):
         mock_hgs_secant.side_effect = [[1,2,3]]
         _eqcond_ids(
@@ -111,7 +112,7 @@ class HGSSolveTestCase(unittest.TestCase):
             opt_sec=options,
             hgs_data=HGSData().new(copy.deepcopy(self.data))
         )
-    @patch('HGSpy.hgs_solver.hgs_secant')
+    @patch.object(hgs_solver_module, 'hgs_secant')
     def test_hgs_solver_S(self, mock_hgs_secant):
         mock_hgs_secant.side_effect = [[1,2,3]]
         _eqcond_ids(
@@ -127,7 +128,7 @@ class HGSSolveTestCase(unittest.TestCase):
             hgs_data=HGSData().new(copy.deepcopy(self.data))
         )
 
-    @patch('HGSpy.hgs_solver.hgs_secant')
+    @patch.object(hgs_solver_module, 'hgs_secant')
     def test_hgs_solver_frozen(self, mock_hgs_secant):
         mock_hgs_secant.side_effect = [[1, 2, 3]]
         _eqcond_ids(

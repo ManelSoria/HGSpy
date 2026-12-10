@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+import HGSpy.hgs_isentropic as hgs_isentropic_module
 from test.mock_database import mock_data, mock_data_mixture
 import copy
 from HGSpy.hgs import HGSData
@@ -15,20 +16,20 @@ class HGSisentropicTestCase(unittest.TestCase):
         self.data = mock_data
 
     def test_hastobeS_shifting(self):
-        with patch('HGSpy.hgs_isentropic.hgs_prop_ids') as mock_prop, \
-                patch('HGSpy.hgs_isentropic.hgs_eq_ids') as mock_eq:
+        with patch.object(hgs_isentropic_module, 'hgs_prop_ids') as mock_prop, \
+                patch.object(hgs_isentropic_module, 'hgs_eq_ids') as mock_eq:
             mock_eq.side_effect = [[[1, 2], 2]]
             _ = hastobeS_shifting(300, 1000, 12, [1, 1], [0, 1], {},
                                   HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     def test_hastobeS_frozen(self, mock_hgs_prop):
         hastobeS_frozen(300, 1000, 12, [1, 1], [0, 1], {},
                         HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_eq_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_eq_ids')
     def test_hastobeM_shifting(self, mock_hgs_eq, mock_hgs_prop, mock_secant):
         mock_hgs_eq.side_effect = [[[1, 2], 2]]
         mock_hgs_prop.side_effect = [[1, 2]]
@@ -36,9 +37,9 @@ class HGSisentropicTestCase(unittest.TestCase):
         hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                           HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic.hgs_eq_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_eq_ids')
     @patch('builtins.print')
     def test_hastobeM_shifting_flag(self, mock_print, mock_hgs_eq, mock_hgs_prop, mock_secant):
         mock_hgs_eq.side_effect = [[[1, 2], 2]]
@@ -47,16 +48,16 @@ class HGSisentropicTestCase(unittest.TestCase):
             hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                               HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     def test_hastobeM_frozen(self, mock_hgs_prop, mock_secant):
         mock_hgs_prop.side_effect = [[1,2]]
         mock_secant.side_effect =[[[1,1],[1,1],1]]
         hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                         HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     @patch('builtins.print')
     def test_hastobeM_frozen_flag(self,  mock_print, mock_hgs_prop, mock_secant):
         mock_secant.side_effect = [[[1, 1], [1, 1], 2]]
@@ -64,8 +65,8 @@ class HGSisentropicTestCase(unittest.TestCase):
             hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
                             HGSData().new(copy.deepcopy(self.data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic._eqcond_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, '_eqcond_ids')
     def test_hgs_isentropic_ids(self, mock_hgs_solver, mock_hgs_prop):
         # Mock dependencies
         mock_hgs_solver.side_effect = [[1, 1, 1]]
@@ -80,9 +81,9 @@ class HGSisentropicTestCase(unittest.TestCase):
                                     'tipo': 'Shifting', 'info': 0, 'dT': 100},
                            hgs_data=HGSData().new(**copy.deepcopy(mock_data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
-    @patch('HGSpy.hgs_isentropic.hgs_prop_ids')
-    @patch('HGSpy.hgs_isentropic._eqcond_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
+    @patch.object(hgs_isentropic_module, '_eqcond_ids')
     def test_hgs_isentropic_ids_M(self, mock_hgs_solver, mock_hgs_prop, mock_hgs_secant):
         # Mock dependencies
         mock_hgs_secant.side_effect = [[1, [1,1,1], 1]]
@@ -98,14 +99,14 @@ class HGSisentropicTestCase(unittest.TestCase):
                                     'tipo': 'Shifting', 'info': 0, 'dTp': 100},
                            hgs_data=HGSData().new(**copy.deepcopy(mock_data)))
 
-    @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_isentropic_ids')
     def test_hgs_isentropic(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
         # Test with mocked dependencies
         hgs_isentropic(['species1', 'species2'], [2, 1], 1000, 1, 'shifting', 'P', 100, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_isentropic_ids')
     def test_hgs_isentropic_other(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data))
         mock_hgs_isentropic_ids.side_effect = [[1, 1, 1, 1, 1]]
@@ -113,7 +114,7 @@ class HGSisentropicTestCase(unittest.TestCase):
         hgs_isentropic(['species1', 'species2'], [2, 1], [1000, 1000], 1, 'shifting', 'P', 100,
                        hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_isentropic_ids')
     def test_hgs_isentropic_mixture(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 
@@ -121,7 +122,7 @@ class HGSisentropicTestCase(unittest.TestCase):
         # Test with mocked dependencies
         hgs_isentropic(['mixture1'], [1], 1000, 1, 'shifting', 'P', 100, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_isentropic_ids')
     def test_hgs_isentropic_H(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 
@@ -129,7 +130,7 @@ class HGSisentropicTestCase(unittest.TestCase):
         # Test with mocked dependencies
         hgs_isentropic(['mixture1'], [1], 1000, 1, 'shifting', 'M', 100, hgs_data=mock_hgsdata)
 
-    @patch('HGSpy.hgs_isentropic.hgs_isentropic_ids')
+    @patch.object(hgs_isentropic_module, 'hgs_isentropic_ids')
     def test_hgs_isentropic_mr(self, mock_hgs_isentropic_ids):
         mock_hgsdata = HGSData().new(**copy.deepcopy(mock_data_mixture))
 
@@ -141,7 +142,7 @@ class HGSisentropicTestCase(unittest.TestCase):
 
 class IsentropicFlowCheckTest(unittest.TestCase):
 
-    @patch('HGSpy.hgs_isentropic.hgs_secant')
+    @patch.object(hgs_isentropic_module, 'hgs_secant')
     @patch('builtins.print')
     def test_misspelled_flow(self, mock_print, mock_secant):
         import HGSpy as hgs
