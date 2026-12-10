@@ -16,7 +16,7 @@ The original script is developed/maintained by
 [A. Miró](https://directori.upc.edu/directori/dadesPersona.jsp?id=1126813), 
 et al.
 
-<span style="color:Aquamarine">NASA polynomials</span> are downloaded from [Burcat mirrors link](http://garfield.chem.elte.hu/Burcat/THERM.DAT) check his [documentation](http://garfield.chem.elte.hu/Burcat/Archives/2005.pdf).
+<span style="color:Aquamarine">NASA polynomials</span> are downloaded from [Burcat mirrors link](https://respecth.elte.hu/burcat/THERM.DAT) check his [documentation](https://respecth.elte.hu/burcat/Introduction%202005_.pdf).
 
 [Project documentation](https://manelsoria.github.io/HGSpy/) includes installation, worked examples and the MATLAB and Python API correspondence. [Documentation source](docs/source/index.rst).
 
@@ -35,15 +35,12 @@ The previous operations can be done one step at a time using
 ```bash
 make requirements
 ```
-to install all the requirements;
-```bash
-make python
-```
-to compile and;
+to install the requirements and
 ```bash
 make install
 ```
-to install the tool.
+to install the tool. The targets `requirements_dev`, `requirements_build` and `requirements_docs`
+install the requirements of each optional group, and `requirements_full` installs all of them.
 
 ### Virtual environment
 

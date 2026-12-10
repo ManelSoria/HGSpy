@@ -47,7 +47,7 @@ print('deltaH @ 400 K = %.2f kJ/molK'%deltaH(400))
 print('deltaH @ 4000 K = %.2f kJ/molK'%deltaH(4000))
 
 # solving the equation
-Tflame = fsolve(deltaH,3000)
+Tflame = fsolve(deltaH,3000)[0] # fsolve returns an array
 print('Adiabatic flame temperature Tp = %.2f K'%Tflame)
 HGS.cr_info() # Print performance info
 

@@ -25,6 +25,23 @@ all: install_dev
 	@echo "HGSpy deployed successfully"
 
 
+# Requirements
+#
+requirements:
+	@${PIP} install -r requirements.txt
+
+requirements_dev:
+	@${PIP} install -r requirements_dev.txt
+
+requirements_build:
+	@${PIP} install -r requirements_build.txt
+
+requirements_docs:
+	@${PIP} install -r requirements_docs.txt
+
+requirements_full: requirements requirements_dev requirements_build requirements_docs
+
+
 # Python
 #
 install: 

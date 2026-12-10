@@ -54,7 +54,7 @@ lhs = lambda z: (xCO(z)*xO2(z)**0.5 / xCO2(z) ) * (p/pref)**(1+1/2-1)
 eq = lambda z: lhs(z) - K
  
 zi = 0.5 # a initial value (arbitrary) of z is given
-z  = fsolve(eq,zi,xtol=1e-4,maxfev=4000)
+z  = fsolve(eq,zi,xtol=1e-4,maxfev=4000)[0] # fsolve returns an array
 print('K=%e z=%e'%(K,z))
 
 print('x_CO =%6.4f'%xCO(z))

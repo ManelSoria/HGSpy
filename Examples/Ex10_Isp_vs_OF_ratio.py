@@ -81,7 +81,7 @@ for rof in [2,3,4,5,6]:
 
 	# We find temperature at nozzle inlet solving for Delta_H=0
 	# hgsTp function can't be used as it assumes gas state
-	Tc  = fsolve(lambda T : DeltaH(T,ni_i),Tcs)
+	Tc  = fsolve(lambda T : DeltaH(T,ni_i),Tcs)[0] # fsolve returns an array
 	print('Chamber outlet temperature Tc=%f'%Tc)
 	Tcs = Tc # In next interation, we will begin with the solution obtained now
 	

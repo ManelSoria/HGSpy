@@ -11,14 +11,13 @@ defaults:
 
 jobs:    
   run-testsuite:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      # Setup MPI and Python for this job
-      - name: Set up Python 3.8.5
-        uses: actions/setup-python@v3
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.8.5
+          python-version: '3.11'
       # Run HGSpy compilation and deployment
       - name: Set up dependencies
         run: make requirements

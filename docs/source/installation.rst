@@ -1,8 +1,8 @@
 Installation
 ============
 
-For a released version, install the package with pip. The project lists
-Python 3.8 through 3.11 and depends on NumPy, SciPy and Matplotlib.
+For a released version, install the package with pip. The project needs
+Python 3.8 or later and depends on NumPy, SciPy and Matplotlib.
 
 .. code-block:: console
 

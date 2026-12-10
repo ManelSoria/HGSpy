@@ -18,7 +18,7 @@ from ..utils import raiseError
 from ..definitions import Mendeley
 
 
-URLDATA = "http://garfield.chem.elte.hu/Burcat/THERM.DAT"
+URLDATA = "https://respecth.elte.hu/burcat/THERM.DAT"
 
 
 def fix_str_float(s):

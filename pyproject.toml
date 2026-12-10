@@ -17,7 +17,8 @@ name = "HGSpy"
 #
 # For a discussion on single-sourcing the version, see
 # https://packaging.python.org/guides/single-sourcing-package-version/
-version = "1.1"
+# The version is __version__ in HGSpy/__init__.py, read through [tool.setuptools.dynamic].
+dynamic = ["version"]
 
 # This is a one-line description or tagline of what your project does. This
 # corresponds to the "Summary" metadata field:
@@ -38,7 +39,7 @@ readme = "README.md"
 # 'Programming Language' classifiers above, 'pip install' will check this
 # and refuse to install the project if the version does not match. See
 # https://packaging.python.org/guides/distributing-packages-using-setuptools/#python-requires
-requires-python = ">3.7, <3.12"
+requires-python = ">=3.8"
 
 # This is either text indicating the license for the distribution, or a file
 # that contains the license
@@ -94,6 +95,8 @@ classifiers = [  # Optional
   "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3 :: Only",
 ]
 
@@ -127,6 +130,11 @@ dev = [
   "parameterized ~= 0.9.0",
 ]
 
+docs = [
+  "Sphinx>=7.4,<9",
+  "pydata-sphinx-theme>=0.15,<0.17",
+]
+
 
 # List URLs that are relevant to your project
 #
@@ -148,10 +156,13 @@ dev = [
 # These are the assumed default build requirements from pip:
 # https://pip.pypa.io/en/stable/reference/pip/#pep-517-and-518-support
 requires = [
-  "setuptools>=43.0.0", 
+  "setuptools>=61.0", 
   "wheel",
 ]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["HGSpy", "HGSpy.data"]
+
+[tool.setuptools.dynamic]
+version = {attr = "HGSpy.__version__"}

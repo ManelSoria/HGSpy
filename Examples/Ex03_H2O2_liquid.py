@@ -35,7 +35,7 @@ hH2O  = lambda T: HGS.single('H2O', 'h',T,1)
 eq = lambda Tp: molH2O2*hH2O2(Tr) + molH2O*hH2O(Tr) - 420*4.18 \
               -(molH2O2*(hH2O(Tp) + 0.5*hO2(Tp))    + molH2O*hH2O(Tp))
 
-Tp = fsolve(eq,3000.,xtol=1e-4,maxfev=4000)
+Tp = fsolve(eq,3000.,xtol=1e-4,maxfev=4000)[0] # fsolve returns an array
 print('Tp = %.2f K'%Tp)
 
 # Computation of the turbopump power
