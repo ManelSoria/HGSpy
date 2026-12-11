@@ -29,13 +29,12 @@ class HGSisentropicTestCase(unittest.TestCase):
         with patch.object(hgs_isentropic_module, 'hgs_prop_ids') as mock_prop, \
                 patch.object(hgs_isentropic_module, 'hgs_eq_ids') as mock_eq:
             mock_eq.side_effect = [[[1, 2], 2]]
-            _ = hastobeS_shifting(300, 1000, 12, [1, 1], [0, 1], {},
-                                  HGSData().new(copy.deepcopy(self.data)))
+            _ = hastobeS_shifting(300, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)),
+                                  opt_eq={})
 
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     def test_hastobeS_frozen(self, mock_hgs_prop):
-        hastobeS_frozen(300, 1000, 12, [1, 1], [0, 1], {},
-                        HGSData().new(copy.deepcopy(self.data)))
+        hastobeS_frozen(300, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)))
 
     @patch.object(hgs_isentropic_module, 'hgs_secant')
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
@@ -44,8 +43,8 @@ class HGSisentropicTestCase(unittest.TestCase):
         mock_hgs_eq.side_effect = [[[1, 2], 2]]
         mock_hgs_prop.side_effect = [[1, 2]]
         mock_secant.side_effect = [[[1,1], [1, 1], 1]]
-        hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
-                          HGSData().new(copy.deepcopy(self.data)))
+        hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)),
+                          opt_eq={})
 
     @patch.object(hgs_isentropic_module, 'hgs_secant')
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
@@ -55,16 +54,15 @@ class HGSisentropicTestCase(unittest.TestCase):
         mock_hgs_eq.side_effect = [[[1, 2], 2]]
         mock_secant.side_effect = [[[1, 1], [1, 1], 2]]
         with self.assertRaises(RuntimeError):
-            hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
-                              HGSData().new(copy.deepcopy(self.data)))
+            hastobeM_shifting(300, 100, 23, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)),
+                              opt_eq={})
 
     @patch.object(hgs_isentropic_module, 'hgs_secant')
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     def test_hastobeM_frozen(self, mock_hgs_prop, mock_secant):
         mock_hgs_prop.side_effect = [[1,2]]
         mock_secant.side_effect =[[[1,1],[1,1],1]]
-        hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
-                        HGSData().new(copy.deepcopy(self.data)))
+        hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)))
 
     @patch.object(hgs_isentropic_module, 'hgs_secant')
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
@@ -72,8 +70,7 @@ class HGSisentropicTestCase(unittest.TestCase):
     def test_hastobeM_frozen_flag(self,  mock_print, mock_hgs_prop, mock_secant):
         mock_secant.side_effect = [[[1, 1], [1, 1], 2]]
         with self.assertRaises(RuntimeError):
-            hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], {},
-                            HGSData().new(copy.deepcopy(self.data)))
+            hastobeM_frozen(300, 100, 23, 1000, 12, [1, 1], [0, 1], HGSData().new(copy.deepcopy(self.data)))
 
     @patch.object(hgs_isentropic_module, 'hgs_prop_ids')
     @patch.object(hgs_isentropic_module, '_eqcond_ids')

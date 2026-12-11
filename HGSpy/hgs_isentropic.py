@@ -35,7 +35,7 @@ ISENTROPIC_OPTIONS = {
 }
 
 
-def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
+def hastobeS_shifting(S, Tstar, Pstar, ids, ni, hgs_data, opt_eq=opt_eq):
     '''Entropy residual at a trial temperature with the composition in equilibrium.
 
     Args:
@@ -44,8 +44,9 @@ def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
         Pstar (float): Absolute pressure (bar).
         ids (sequence): Species indices in composition order.
         ni (sequence): Amount of each species (mol). They set the element inventory.
-        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options. Defaults to the
+            module settings.
 
     Returns:
         tuple: Entropy minus the target (kJ/K) and the equilibrium amounts (mol).
@@ -55,7 +56,7 @@ def hastobeS_shifting(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
+def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, hgs_data, opt_eq=opt_eq, temperature_options=ISENTROPIC_OPTIONS):
     '''Mach residual at a trial pressure with the composition in equilibrium. Solves the
     isentropic temperature at the trial pressure and compares the outlet Mach number with
     the target.
@@ -68,8 +69,9 @@ def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature
         S (float): Inlet entropy (kJ/K).
         ids (sequence): Species indices in composition order.
         n (sequence): Starting amounts for the temperature search (mol).
-        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options. Defaults to the
+            module settings.
         temperature_options (dict): Temperature search settings.
 
     Returns:
@@ -79,7 +81,7 @@ def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature
         RuntimeError: The temperature search fails.
     '''
     Tstar, n, flag = hgs_secant(
-        lambda Ti, ni: hastobeS_shifting(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
+        lambda Ti, ni: hastobeS_shifting(S, Ti, Pstar, ids, ni, hgs_data, opt_eq=opt_eq),
         n,
         temperature_options,
         ilevel=1,
@@ -94,7 +96,7 @@ def hastobeM_shifting(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature
     return V1 - M1, n
 
 
-def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
+def hastobeS_frozen(S, Tstar, Pstar, ids, ni, hgs_data, opt_eq=None):
     '''Entropy residual at a trial temperature with a fixed composition.
 
     Args:
@@ -103,8 +105,8 @@ def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
         Pstar (float): Absolute pressure (bar).
         ids (sequence): Species indices in composition order.
         ni (sequence): Amount of each species (mol).
-        opt_eq (dict): Not used. Both composition models share the signature.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Optional and not used, so both composition models take the same call.
 
     Returns:
         tuple: Entropy minus the target (kJ/K) and the unchanged amounts (mol).
@@ -113,7 +115,7 @@ def hastobeS_frozen(S, Tstar, Pstar, ids, ni, opt_eq, hgs_data):
     return Si - S, ni
 
 
-def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_options=ISENTROPIC_OPTIONS):
+def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, hgs_data, opt_eq=None, temperature_options=ISENTROPIC_OPTIONS):
     '''Mach residual at a trial pressure with a fixed composition. Solves the isentropic
     temperature at the trial pressure and compares the outlet Mach number with the target.
 
@@ -125,8 +127,8 @@ def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_o
         S (float): Inlet entropy (kJ/K).
         ids (sequence): Species indices in composition order.
         n (sequence): Starting amounts for the temperature search (mol).
-        opt_eq (dict): Not used. Both composition models share the signature.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Optional and not used, so both composition models take the same call.
         temperature_options (dict): Temperature search settings.
 
     Returns:
@@ -136,7 +138,7 @@ def hastobeM_frozen(V1, m, h1, Pstar, S, ids, n, opt_eq, hgs_data, temperature_o
         RuntimeError: The temperature search fails.
     '''
     Tstar, n, flag = hgs_secant(
-        lambda Ti, ni: hastobeS_frozen(S, Ti, Pstar, ids, ni, opt_eq, hgs_data),
+        lambda Ti, ni: hastobeS_frozen(S, Ti, Pstar, ids, ni, hgs_data),
         n,
         temperature_options,
         ilevel=1,
@@ -240,7 +242,7 @@ def hgs_isentropic_ids(
         opt_sec2.update(options2 or {})
         # Pressure search, imposing M
         P1, n, flag = hgs_secant(
-            lambda Pi, ni: hastobeM(V1, m1, h1, Pi, S, ids, ni, opt_eq, hgs_data, opt_sec), n0, opt_sec2
+            lambda Pi, ni: hastobeM(V1, m1, h1, Pi, S, ids, ni, hgs_data, opt_eq=opt_eq, temperature_options=opt_sec), n0, opt_sec2
         )
         # Flag error return
         if flag != 1:

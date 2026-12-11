@@ -87,25 +87,23 @@ class HGSSolveTestCase(unittest.TestCase):
         with patch.object(hgs_solver_module, 'hgs_prop_ids') as mock_prop, \
               patch.object(hgs_solver_module, 'hgs_eq_ids') as mock_eq:
             mock_eq.side_effect = [[1,2]]
-            _ = hastobezeroH_shifting(300, 12, [1, 1], [0, 1], 0, options,
-                                  HGSData().new(copy.deepcopy(self.data)))
+            _ = hastobezeroH_shifting(300, 12, [1, 1], [0, 1], 0, HGSData().new(copy.deepcopy(self.data)),
+                                  opt_eq=options)
 
     @patch.object(hgs_solver_module, 'hgs_prop_ids')
     def test_hastobezeroH_frozen(self, mock_hgs_prop):
-        hastobezeroH_frozen(300, 12, [1, 1], [0, 1], 0, options,
-                            HGSData().new(copy.deepcopy(self.data)))
+        hastobezeroH_frozen(300, 12, [1, 1], [0, 1], 0, HGSData().new(copy.deepcopy(self.data)))
 
     @patch.object(hgs_solver_module, 'hgs_prop_ids')
     @patch.object(hgs_solver_module, 'hgs_eq_ids')
     def test_hastobezeroS_shifting(self, mock_hgs_eq, mock_hgs_prop):
         mock_hgs_eq.side_effect = [[1, 2]]
-        hastobezeroS_shifting(300, 12, [1, 1], [0, 1], 0, options,
-                              HGSData().new(copy.deepcopy(self.data)))
+        hastobezeroS_shifting(300, 12, [1, 1], [0, 1], 0, HGSData().new(copy.deepcopy(self.data)),
+                              opt_eq=options)
 
     @patch.object(hgs_solver_module, 'hgs_prop_ids')
     def test_hastobezeroS_frozen(self, mock_hgs_prop):
-        hastobezeroS_frozen(300, 12, [1, 1], [0, 1], 0, options,
-                            HGSData().new(copy.deepcopy(self.data)))
+        hastobezeroS_frozen(300, 12, [1, 1], [0, 1], 0, HGSData().new(copy.deepcopy(self.data)))
 
     @patch.object(hgs_solver_module, 'hgs_secant')
     def test_hgs_solver_H(self, mock_hgs_secant):

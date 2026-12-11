@@ -59,24 +59,24 @@ class HGSIdTestCase(unittest.TestCase):
 
     def test_find_hgsdata(self):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))
-        tmp = find_hgs_id('species1', data, True,[], True)
+        tmp = find_hgs_id('species1', data, True, True)
         self.assertEqual(tmp, 0)
-        tmp = find_hgs_id('mixture1', data, True, [], True)
+        tmp = find_hgs_id('mixture1', data, True, True)
         self.assertEqual(tmp, 3)
 
     @patch('builtins.print')
     def test_find_hgsdata_2(self, mock_print):
         data = HGSData.new(**copy.deepcopy(mock_data))
-        tmp = find_hgs_id('species2', data, False,[], True)
+        tmp = find_hgs_id('species2', data, False, True)
         self.assertEqual(tmp, 1)
 
     @patch('builtins.print')
     def test_find_hgsdata_on_fail(self, mock_print):
         data = HGSData.new(**copy.deepcopy(mock_data_mixture))
         with self.assertRaises(SystemExit):
-            find_hgs_id('mixture4', data, True, [], True)
+            find_hgs_id('mixture4', data, True, True)
 
-        tmp = find_hgs_id('mixture4', data, True, [], False)
+        tmp = find_hgs_id('mixture4', data, True, False)
         self.assertIsNone(tmp)
 
 class HGSIdRealDataTestCase(unittest.TestCase):

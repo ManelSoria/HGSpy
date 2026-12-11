@@ -8,7 +8,7 @@
 #
 # Last rev: 10/12/2026
 
-import sys, numpy as np
+import sys
 
 OPTS = {"warnings": True, "errors": True}
 
@@ -55,17 +55,3 @@ def raiseWarning(warnmsg):
     '''
     if OPTS["warnings"]:
         print("Warning: %s" % (warnmsg), file=sys.stderr, flush=True)
-
-
-def truncate(value, precision):
-    '''Round a value to a number of decimals. Despite the name, the value is rounded, not truncated.
-
-    Args:
-        value (float or np.ndarray): Value to round.
-        precision (int): Number of decimals.
-
-    Returns:
-        float or np.ndarray: Rounded value.
-    '''
-    fact = 10**precision
-    return np.round(value * fact) / fact

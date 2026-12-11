@@ -15,14 +15,13 @@ from HGSpy.cr import cr
 from HGSpy.utils import raiseError
 
 
-def find_hgs_id(name, hgs_data, combination, ns, raise_error):
+def find_hgs_id(name, hgs_data, combination, raise_error):
     '''Look up the index of one species or mixture name.
 
     Args:
         name (str): Species or mixture name.
         hgs_data (HGSData): Thermodynamic database.
         combination (bool): Whether the database holds mixtures.
-        ns (int): Number of species. Not used by the lookup.
         raise_error (bool): Raise an error for an unknown name.
 
     Returns:
@@ -81,9 +80,9 @@ def hgs_id(species, *, raise_error=True, hgs_data=_DEFAULT_DATA):
     combination = not len(hgs_data["comb"]) == 0
 
     if type(species) is list and all(type(s) is str for s in species):
-        return [find_hgs_id(s, hgs_data, combination, len(hgs_data), raise_error) for s in species]
+        return [find_hgs_id(s, hgs_data, combination, raise_error) for s in species]
 
     if type(species) is str:
-        return find_hgs_id(species, hgs_data, combination, len(hgs_data), raise_error)
+        return find_hgs_id(species, hgs_data, combination, raise_error)
 
     raiseError("uhh ? hgs_id wrong data type")

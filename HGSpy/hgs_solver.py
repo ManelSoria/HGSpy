@@ -55,7 +55,7 @@ def _thermal_options(settings,target,n0):
     return settings
 
 
-def hastobezeroH_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
+def hastobezeroH_shifting(T, P, ni, ids, V0, hgs_data, opt_eq=opt_eq):
     '''Enthalpy residual at a trial temperature with the composition in equilibrium.
 
     Args:
@@ -64,8 +64,9 @@ def hastobezeroH_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
         ni (sequence): Amount of each species (mol). They set the element inventory.
         ids (sequence): Species indices in composition order.
         V0 (float): Target enthalpy (kJ).
-        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options. Defaults to the
+            module settings.
 
     Returns:
         tuple: Enthalpy minus the target (kJ) and the equilibrium amounts (mol).
@@ -74,7 +75,7 @@ def hastobezeroH_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["H"], hgs_data)[0] - V0, ni
 
 
-def hastobezeroH_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
+def hastobezeroH_frozen(T, P, ni, ids, V0, hgs_data, opt_eq=None):
     '''Enthalpy residual at a trial temperature with a fixed composition.
 
     Args:
@@ -83,8 +84,8 @@ def hastobezeroH_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
         ni (sequence): Amount of each species (mol).
         ids (sequence): Species indices in composition order.
         V0 (float): Target enthalpy (kJ).
-        opt_eq (dict): Not used. Both composition models share the signature.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Optional and not used, so both composition models take the same call.
 
     Returns:
         tuple: Enthalpy minus the target (kJ) and the unchanged amounts (mol).
@@ -92,7 +93,7 @@ def hastobezeroH_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["H"], hgs_data)[0] - V0, ni
 
 
-def hastobezeroS_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
+def hastobezeroS_shifting(T, P, ni, ids, V0, hgs_data, opt_eq=opt_eq):
     '''Entropy residual at a trial temperature with the composition in equilibrium.
 
     Args:
@@ -101,8 +102,9 @@ def hastobezeroS_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
         ni (sequence): Amount of each species (mol). They set the element inventory.
         ids (sequence): Species indices in composition order.
         V0 (float): Target entropy (kJ/K).
-        opt_eq (dict): Equilibrium minimiser settings: method, tol and options.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Equilibrium minimiser settings: method, tol and options. Defaults to the
+            module settings.
 
     Returns:
         tuple: Entropy minus the target (kJ/K) and the equilibrium amounts (mol).
@@ -111,7 +113,7 @@ def hastobezeroS_shifting(T, P, ni, ids, V0, opt_eq, hgs_data):
     return hgs_prop_ids(ids, ni, [T] * len(ids), P, ["S"], hgs_data)[0] - V0, ni
 
 
-def hastobezeroS_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
+def hastobezeroS_frozen(T, P, ni, ids, V0, hgs_data, opt_eq=None):
     '''Entropy residual at a trial temperature with a fixed composition.
 
     Args:
@@ -120,8 +122,8 @@ def hastobezeroS_frozen(T, P, ni, ids, V0, opt_eq, hgs_data):
         ni (sequence): Amount of each species (mol).
         ids (sequence): Species indices in composition order.
         V0 (float): Target entropy (kJ/K).
-        opt_eq (dict): Not used. Both composition models share the signature.
         hgs_data (HGSData): Thermodynamic database.
+        opt_eq (dict): Optional and not used, so both composition models take the same call.
 
     Returns:
         tuple: Entropy minus the target (kJ/K) and the unchanged amounts (mol).
@@ -182,12 +184,12 @@ def _eqcond_ids(
     # Evaluate each trial against the original elemental inventory.
     if solver == "hgs_secant":
         Tp, n, flag = hgs_secant(
-            lambda Ti, ni: hastobezero(Ti, P, n0, ids, V0, opt_eq, hgs_data), n0, opt_sec
+            lambda Ti, ni: hastobezero(Ti, P, n0, ids, V0, hgs_data, opt_eq=opt_eq), n0, opt_sec
         )
     else:
         # Use a solver from the scipy.optimize package
         def residual(value):
-            return hastobezero(float(np.asarray(value).item()),P,n0,ids,V0,opt_eq,hgs_data)[0]
+            return hastobezero(float(np.asarray(value).item()),P,n0,ids,V0,hgs_data,opt_eq=opt_eq)[0]
 
         settings = dict(opt_sci)
         if solver == "fsolve":
@@ -207,7 +209,7 @@ def _eqcond_ids(
         Tp = float(np.asarray(root).item())
         if not success or not np.isfinite(Tp):
             return [], [], -1
-        error,n = hastobezero(Tp,P,n0,ids,V0,opt_eq,hgs_data)
+        error,n = hastobezero(Tp,P,n0,ids,V0,hgs_data,opt_eq=opt_eq)
         if not np.isfinite(error) or abs(error) > opt_sec["epsy"]:
             return [], [], -1
         flag = 1

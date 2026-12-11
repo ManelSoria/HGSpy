@@ -10,7 +10,7 @@
 
 import unittest
 from unittest.mock import patch
-from HGSpy.utils import set_options, get_options, raiseError, raiseWarning, truncate
+from HGSpy.utils import set_options, get_options, raiseError, raiseWarning
 
 
 class UtilsTestCase(unittest.TestCase):
@@ -29,9 +29,6 @@ class UtilsTestCase(unittest.TestCase):
         with self.assertRaises(SystemExit):
             raiseError("Test error message")
 
-
-    def test_truncate(self):
-        self.assertEqual(truncate(3.14159, 2), 3.14)
 
 
 if __name__ == '__main__':
